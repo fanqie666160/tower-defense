@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>双人肉鸽塔防 · 3D 第一人称 Web 塔防（参赛版）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%235be3a6%22/><text x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-size=%2218%22>塔</text></svg>">
+<link rel="stylesheet" href="css/style.css?v=20261213p10a">
+</head>
+<body class="show-cursor">
+
+<!-- 渲染画布容器 -->
+<div id="viewport"></div>
+<!-- T19：击杀/爆炸冲击白闪（纯 CSS 叠加，不参与布局） -->
+<div id="impactFlash"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <!-- 准星 -->
+  <div id="crosshair"><span class="ch ch-t"></span><span class="ch ch-b"></span><span class="ch ch-l"></span><span class="ch ch-r"></span><span class="ch-dot"></span></div>
+  <div id="hitmark"></div>
+
+  <!-- 左上角：帧率 -->
+  <div id="fpsBox"><span id="fpsVal">--</span><span class="fps-unit">FPS</span><span id="fpsDraw" class="fps-draw"></span></div>
+
+  <!-- 顶部：波次 / 核心 -->
+  <div id="topbar">
+    <div class="tb-item"><span class="tb-label">进度</span><span id="waveTxt" class="tb-val">第 1 关 · 1 / 15</span></div>
+    <div class="tb-item core">
+      <span class="tb-label">核心</span>
+      <div class="bar"><div id="coreBar" class="bar-fill"></div></div>
+      <span id="coreTxt" class="tb-val">300</span>
+    </div>
+    <div class="tb-item"><span class="tb-label">剩余敌人</span><span id="enemyTxt" class="tb-val">0</span></div>
+  </div>
+
+  <!-- 左下：玩家状态 -->
+  <div id="playerPanel">
+    <div class="pp-row lvl-row"><span class="pp-label">等级</span><span id="lvTxt" class="lv-badge">1</span><div class="bar"><div id="expBar" class="bar-fill exp"></div></div></div>
+    <div class="pp-row"><span class="pp-label">生命</span><div class="bar"><div id="hpBar" class="bar-fill hp"></div></div><span id="hpTxt" class="pp-val">100</span></div>
+    <div class="pp-row"><span class="pp-label" id="weaponName">武器</span><span id="ammoTxt" class="pp-val big">30 / 30</span></div>
+    <div class="pp-row"><span class="pp-label">法力</span><span id="arcaneTxt" class="pp-val big">0 / 100</span></div>
+    <div class="pp-row"><span class="pp-label">耐力</span><span id="meleeTxt" class="pp-val big">0 / 100</span></div>
+    <div class="pp-row"><span class="pp-label">建材</span><span id="matTxt" class="pp-val big">0</span></div>
+    <div class="pp-row"><span class="pp-label">过热</span><div class="bar"><div id="heatBar" class="bar-fill heat"></div></div></div>
+    <div id="reloadHint" class="hint hidden">换弹中…</div>
+  </div>
+
+  <!-- 右下：队友状态 -->
+  <div id="allyPanel">
+    <div class="ap-title">队友 · ALPHA</div>
+    <div class="pp-row"><span class="pp-label">生命</span><div class="bar"><div id="allyHpBar" class="bar-fill hp"></div></div></div>
+    <div class="pp-row"><span class="pp-label">能量</span><div class="bar"><div id="allyEnergyBar" class="bar-fill energy"></div></div></div>
+    <div id="allyState" class="ap-state">作战中</div>
+  </div>
+
+  <!-- 底部中央：放塔冷却 / 合击 -->
+  <div id="bottomCenter">
+    <div class="skill-slot" id="buildSlot">
+      <div class="skill-key">右键</div>
+      <div class="skill-name">放置塔</div>
+      <div id="buildCd" class="skill-cd"></div>
+    </div>
+    <div class="skill-slot" id="ultSlot">
+      <div class="skill-key">F</div>
+      <div class="skill-name">合击</div>
+      <div id="ultCd" class="skill-cd"></div>
+    </div>
+  </div>
+
+  <!-- 事件提示 -->
+  <div id="toast"></div>
+  <div id="waveBanner"></div>
+  <div id="phaseBanner"></div>
+
+  <!-- P6 休整阶段：顶部细条（不挡视野）+ 右侧神秘事件卡 -->
+  <div id="restBar" class="hidden">
+    <span class="rb-tag">休整</span>
+    <span class="rb-title" id="restTitle">第 1 波已清除</span>
+    <span class="rb-hold">
+      <span class="rb-key">Q</span>
+      <span class="rb-hold-txt">按住跳过</span>
+      <span class="rb-bar"><i id="restSkipFill"></i></span>
+    </span>
+    <span class="rb-time"><b id="restTime">22</b>s</span>
+    <span class="rb-hint"><b>Tab</b> 强化 · <b>B</b> 采购 · 自由布防</span>
+  </div>
+  <div id="restEvent" class="hidden">
+    <div class="re-kicker">神秘事件</div>
+    <div class="re-title" id="restEventTitle"></div>
+    <div class="re-desc" id="restEventDesc"></div>
+    <div class="re-acts" id="restEventActs"></div>
+    <div class="re-close" id="restEventClose">关闭</div>
+  </div>
+
+  <!-- 流浪商人靠近提示（不挡准星） -->
+  <div id="merchantHint" class="hidden">
+    <span class="mh-key">E</span><span id="merchantHintTxt">按住 · 交易</span>
+    <span class="mh-bar"><i id="merchantHoldFill"></i></span>
+  </div>
+
+  <!-- P9：技能卡收起后的顶部细提示（按 C 展开，倒计时冻结） -->
+  <div id="cardHint" class="hidden">
+    <span class="ch-key">C</span><span>技能卡已收起 · 按 C 展开（3 张待选）</span>
+  </div>
+
+  <!-- 灵魂态遮罩 -->
+  <div id="soulOverlay" class="hidden">
+    <div class="soul-title">灵魂态</div>
+    <div class="soul-sub">只能放塔 · 靠近重生祭坛按 E 复活</div>
+  </div>
+
+  <!-- 受伤红边 -->
+  <div id="damageVignette"></div>
+</div>
+
+<!-- ============ 放置轮盘 ============ -->
+<div id="wheel" class="hidden">
+  <svg id="wheelSvg" viewBox="0 0 400 400" width="400" height="400">
+    <circle cx="200" cy="200" r="170" fill="rgba(8,14,28,.72)" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+    <g id="wheelSectors"></g>
+    <circle cx="200" cy="200" r="52" fill="rgba(6,10,22,.9)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+    <text x="200" y="196" text-anchor="middle" fill="#9fb3d1" font-size="14">放置</text>
+    <text x="200" y="216" text-anchor="middle" fill="#fff" font-size="13" id="wheelCdTxt">就绪</text>
+  </svg>
+</div>
+
+<!-- ============ 三选一 ============ -->
+<div id="upgradePanel" class="hidden">
+  <div class="up-head"><span id="upTitle">战斗间隙 · 选择一项强化</span><span id="upTimer">12s</span></div>
+  <div class="up-grid" id="upGrid"></div>
+  <div class="up-foot" id="upFoot">按 1 / 2 / 3 快速选择 · 游戏不会暂停</div>
+</div>
+
+<!-- ============ P1：建材消费面板（与三选一共用 .up-* 样式） ============ -->
+<div id="consumePanel" class="hidden">
+  <div class="up-head"><span id="consumeTitle">战斗间隙 · 建材消费</span><span id="consumeTimer">8s</span></div>
+  <div class="up-grid" id="consumeGrid"></div>
+  <div class="up-foot" id="consumeFoot">按 1 / 2 / 3 购买 · 4 / Esc 存着</div>
+</div>
+
+<!-- ============ P4：节点地图 ============ -->
+<div id="runMapPanel" class="hidden">
+  <div class="up-head"><span id="rmTitle">路线选择</span><span id="rmHint">点节点继续</span></div>
+  <div class="rm-chain" id="rmChain"></div>
+</div>
+
+<!-- P4：商店 -->
+<div id="shopPanel" class="hidden">
+  <div class="up-head"><span id="shopTitle">补给站</span><span id="shopTimer">建材 0</span></div>
+  <div class="up-grid" id="shopGrid"></div>
+  <div class="up-foot" id="shopFoot">按 1 / 2 / 3 购买 · Esc 离开</div>
+</div>
+
+<!-- P4：事件 -->
+<div id="eventPanel" class="hidden">
+  <div class="up-head"><span id="eventTitle">路遇</span></div>
+  <div class="ev-body" id="eventBody"></div>
+  <div class="up-foot" id="eventFoot">按 1 / 2 选择 · Esc 离开</div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="startScreen">
+  <div class="menu-veil"></div>
+  <div class="menu-panel">
+    <div class="menu-brand">
+      <div class="ss-tag">Three.js 纯 Web · 零安装 · 双人联机</div>
+      <h1>双人肉鸽塔防</h1>
+      <p class="ss-sub">3D 第一人称 · 边打边放塔 · 守住核心</p>
+    </div>
+    <button id="startBtn" class="menu-primary">第 1 关 · 外墙缺口</button>
+    <button id="stage2Btn" class="menu-meta-btn locked">第 2 关 · 通关第 1 关后解锁</button>
+    <button id="stage3Btn" class="menu-meta-btn locked">第 3 关 · 通关第 2 关后解锁</button>
+    <button id="endlessBtn" class="menu-meta-btn locked">无尽模式 · 通关闯关后解锁</button>
+    <button id="metaBtn" class="menu-meta-btn">军械库 · 局外养成</button>
+    <button id="settingsBtn" class="menu-meta-btn">设置</button>
+
+    <div class="menu-group">
+      <button class="menu-toggle" data-fold="foldControls">
+        <span class="mt-label">操作说明</span><span class="mt-arrow"></span>
+      </button>
+      <div class="menu-fold" id="foldControls">
+        <div class="ss-controls">
+          <div><b>WASD</b> 移动 <b>Shift</b> 冲刺 <b>空格</b> 跳跃</div>
+          <div><b>移动鼠标</b> 视角 <b>左键</b> 射击 <b>R</b> 换弹</div>
+          <div><b>右键按住</b> 开镜（仅步枪） · <b>右键单击</b> 开塔轮盘 → <b>移动鼠标 / 1-9</b> 选塔 → <b>左键</b> 确认</div>
+          <div><b>Alt+Enter</b> 切换全屏 · 点关卡开始会自动进全屏（盖住地址栏与浏览器手势提示）</div>
+          <div><b>Q</b> 标点 <b>E</b> 救援/复活 <b>F</b> 合击（能量满时）</div>
+          <div><b>Esc</b> 暂停菜单 · <b>` / 中键</b> 呼出光标 · 中文输入法 Alt 不冲突</div>
+        </div>
+        <div class="ss-note">提示：塔要放在怪物通往核心的路上；放高处射程更远。</div>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <button class="menu-toggle" data-fold="foldQuality">
+        <span class="mt-label">画质</span><span class="mt-arrow"></span>
+      </button>
+      <div class="menu-fold" id="foldQuality">
+        <div class="quality-row">
+          <button class="qbtn" data-q="high">高</button>
+          <button class="qbtn" data-q="mid">中</button>
+          <button class="qbtn" data-q="low">低</button>
+          <span class="q-hint">卡顿时游戏会自动降档</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-group">
+      <button class="menu-toggle" data-fold="foldNet">
+        <span class="mt-label">双人联机</span><span class="mt-arrow"></span>
+      </button>
+      <div class="menu-fold" id="foldNet">
+        <div class="net-row">
+          <input id="nameInput" type="text" maxlength="12" placeholder="昵称" value="player" autocomplete="off">
+          <button id="createRoomBtn" class="btn-sub primary">创建房间</button>
+        </div>
+
+        <div id="roomBox" class="room-box hidden">
+          <div class="rb-label">房间号 · 发给队友</div>
+          <div class="rb-code-row">
+            <span id="roomCodeTxt">----</span>
+            <button id="copyRoomBtn" class="rb-copy">复制</button>
+          </div>
+          <div id="roomState" class="rb-state">等待队友加入…</div>
+        </div>
+
+        <div class="net-or"><span>或加入别人的房间</span></div>
+        <div class="net-row">
+          <input id="roomInput" type="text" maxlength="8" placeholder="输入 4 位房间号" autocomplete="off">
+          <button id="joinBtn" class="btn-sub">加入房间</button>
+        </div>
+
+        <div id="netStatus" class="net-status"></div>
+        <div class="net-hint">跨电脑：两边都用 http://主机IP:8099 打开（勿双击 file://），主机防火墙放行 8099 / 8100。不联机 = 单机 + AI 队友。</div>
+      </div>
+    </div>
+
+    <div class="ss-foot">六武器 · 九种塔 · 三流派共鸣 · Boss 三阶段 · AI 队友全程协同</div>
+  </div>
+  <div class="menu-corner">Three.js 已本地化 · 离线可玩 · Esc 暂停</div>
+</div>
+
+<!-- ============ 结束界面 ============ -->
+<div id="endScreen" class="hidden">
+  <div class="ss-card">
+    <div id="endTag" class="ss-tag">结算</div>
+    <h1 id="endTitle">胜利</h1>
+    <p id="endSub" class="ss-sub"></p>
+    <div id="endStats" class="ss-stats"></div>
+    <button id="restartBtn">再来一局</button>
+  </div>
+</div>
+
+<!-- ============ D3：通关分岔（末章 BOSS 清完后弹出） ============ -->
+<div id="endlessPanel" class="hidden">
+  <div class="ss-card">
+    <div class="ss-tag">首领已击败</div>
+    <h1 id="endlessTitle">继续深入？</h1>
+    <p id="endlessSub" class="ss-sub"></p>
+    <p id="endlessReward" class="ss-sub" style="color:#9fe8ff"></p>
+    <div class="endless-buttons">
+      <button id="btnEndlessCash">结算并回主菜单</button>
+      <button id="btnEndlessGo" class="btn-sub">进入无尽 · 刷晶核</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 暂停菜单（Esc） ============ -->
+<div id="pauseScreen" class="hidden">
+  <div class="ss-card pause-card">
+    <div class="ss-tag">已暂停</div>
+    <h1>游戏暂停</h1>
+    <p class="ss-sub">游戏已暂停 · 按 Esc 继续</p>
+    <div class="pause-buttons">
+      <button id="resumeBtn">继续游戏</button>
+      <button id="pauseSettingsBtn" class="btn-sub">设置</button>
+      <button id="pauseEndlessBtn" class="hidden">结束无尽 · 领取晶核</button>
+      <button id="restartGameBtn" class="btn-sub">重新游戏</button>
+      <button id="menuBtn" class="btn-sub">返回主界面</button>
+    </div>
+    <div class="ss-foot">Esc 继续 · 重新游戏会从头开始</div>
+  </div>
+</div>
+
+<!-- ============ S1：设置面板（灵敏度 / 音量 / 画质 / FOV / 准星） ============ -->
+<div id="settingsPanel" class="hidden">
+  <div class="ss-card set-card">
+    <div class="ss-tag">设置</div>
+    <h1>设置</h1>
+    <div id="settingsBody"></div>
+    <div class="pause-buttons">
+      <button id="settingsResetBtn" class="btn-sub">恢复默认</button>
+      <button id="settingsCloseBtn">关闭</button>
+    </div>
+    <div class="ss-foot">改动即时生效 · Esc 关闭</div>
+  </div>
+</div>
+
+<!-- ============ 军械库：局外养成（装备 + 天赋，M1） ============ -->
+<div id="metaPanel" class="hidden">
+  <div class="meta-head">
+    <div class="meta-tabs">
+      <button class="meta-tab" data-tab="equip">装备</button>
+      <button class="meta-tab" data-tab="talent">天赋</button>
+    </div>
+    <div class="meta-cores"><span class="mc-gem"></span><span id="metaCoresTxt">0</span><span class="mc-unit">晶核</span></div>
+    <button id="metaCloseBtn" class="meta-close">关闭</button>
+  </div>
+  <div id="metaBody" class="meta-body"></div>
+  <div class="meta-foot">装备与晶核跨局保留 · 跨关单向携带 · 不可回灌局内建材</div>
+</div>
+
+<!-- 加载失败提示 -->
+<div id="fatal" class="hidden"></div>
+
+<script src="lib/three.global.js?v=20261210p6"></script>
+<script src="lib/postfx.global.js?v=20261218r2a"></script>
+<script src="lib/GLTFLoader.global.js?v=20261213b9"></script>
+<script src="js/config.js?v=20261220t50a"></script>
+<script src="js/audio.js?v=20261210p6"></script>
+<script src="js/models.js?v=20261221t52a"></script>
+<script src="js/grip_baked.js?v=t52a"></script>
+<script src="js/link.js?v=20261210p6"></script>
+<script src="js/net.js?v=20261210p6"></script>
+<script src="js/scenery.js?v=20261214p15b"></script>
+<script src="js/stageprops.js?v=20261214p15g"></script>
+<script src="js/castle.js?v=20261218r2c"></script>
+<script src="js/decor.js?v=20261220t49a"></script>
+<script src="assets/hdri/hdri_pack.js?v=20261218b"></script>
+<script src="js/pbr.js?v=20261220t49a"></script>
+<script src="js/texup.js?v=20261220t49a"></script>
+<script src="js/perks.js?v=20261213p9a"></script>
+<script src="js/schooldraft.js?v=20261210p6"></script>
+<script src="js/runmap.js?v=20261210p6"></script>
+<script src="js/fx.js?v=20261210p6"></script>
+<script src="js/attackfx.js?v=20261210p6"></script>
+<script src="js/inputguard.js?v=20261210p6"></script>
+<script src="js/save.js?v=20261214p15a"></script>
+<script src="js/meta.js?v=20261214p15d"></script>
+<script src="js/metaui.js?v=20261214p15a"></script>
+<script src="js/impactfx.js?v=20261210p6"></script>
+<script src="js/weaponanim.js?v=20261220t50a"></script>
+<script src="js/coop.js?v=20261210p6"></script>
+<script src="js/settings.js?v=20261212s1"></script>
+<script src="js/towerfx.js?v=20261210p6"></script>
+
+<script src="js/traits.js?v=20261213p9e"></script>
+    <script src="js/main.js?v=20261220t50a"></script>
+<script src="js/devpanel.js?v=20261215p18"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
