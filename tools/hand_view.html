@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Hand GLB Inspector</title>
+<style>
+  html,body{margin:0;background:#111;overflow:hidden}
+  #wrap{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);width:100vw;height:100vh}
+  canvas{display:block}
+  #hud{position:fixed;left:8px;top:8px;color:#9fe;font:12px/1.5 Consolas,monospace;background:#000a;padding:6px 8px;white-space:pre;z-index:9}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="hud">loading…</div>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script>
+const T = window.THREE;
+const hud = document.getElementById('hud');
+const wrap = document.getElementById('wrap');
+const VIEWS = [
+  { name: '+X 右侧 (小指侧望向手背?)', dir: [3, 0, 0] },
+  { name: '-X 左侧', dir: [-3, 0, 0] },
+  { name: '+Y 前方 (指尖方向)', dir: [0, 3, 0] },
+  { name: '-Y 后方 (手腕方向)', dir: [0, -3, 0] },
+  { name: '+Z 上方 (手背)', dir: [0, 0, 3] },
+  { name: '-Z 下方 (掌心)', dir: [0, 0, -3] },
+];
+
+new T.GLTFLoader().load('/art/hand/final/hand_r_refined.glb?v=1', (g) => {
+  const src = g.scene;
+  src.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(src);
+  const size = new T.Vector3(); bb.getSize(size);
+  const ctr = new T.Vector3(); bb.getCenter(ctr);
+  let tris = 0, meshes = 0, mats = new Set();
+  src.traverse(o => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.material) mats.add(o.material.name || o.material.uuid); } });
+  hud.textContent =
+    `bbox min ${bb.min.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `bbox max ${bb.max.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `size ${size.toArray().map(v=>v.toFixed(3)).join(', ')}  center ${ctr.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `meshes ${meshes} tris ${Math.round(tris)} materials ${mats.size}\n` +
+    `红=X 绿=Y 蓝=Z`;
+
+  const radius = Math.max(size.x, size.y, size.z) * 0.9;
+  VIEWS.forEach(v => {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:relative;border:1px solid #333';
+    wrap.appendChild(el);
+    const r = new T.WebGLRenderer({ antialias: true, alpha: false });
+    r.setPixelRatio(1);
+    r.setSize(el.clientWidth, el.clientHeight);
+    r.setClearColor(0x1b1f26);
+    r.toneMapping = T.ACESFilmicToneMapping;
+    el.appendChild(r.domElement);
+
+    const sc = new T.Scene();
+    sc.add(new T.HemisphereLight(0xbfd4ff, 0x2a2f38, 1.6));
+    const d = new T.DirectionalLight(0xffffff, 2.2); d.position.set(2, 3, 4); sc.add(d);
+    const d2 = new T.DirectionalLight(0x88aaff, 0.9); d2.position.set(-3, -1, -2); sc.add(d2);
+
+    const obj = src.clone(true);
+    obj.position.sub(ctr);            // 居中
+    sc.add(obj);
+    sc.add(new T.AxesHelper(radius * 0.6));   // 红X 绿Y 蓝Z
+    sc.add(new T.GridHelper(radius * 2, 8, 0x445566, 0x223344));
+
+    const cam = new T.PerspectiveCamera(32, el.clientWidth / el.clientHeight, 0.01, 100);
+    const dir = new T.Vector3(...v.dir).normalize();
+    cam.position.copy(dir.multiplyScalar(radius * 2.35));
+    cam.lookAt(0, 0, 0);
+
+    const lab = document.createElement('div');
+    lab.textContent = v.name;
+    lab.style.cssText = 'position:absolute;left:6px;top:4px;color:#cfe;font:12px Consolas;text-shadow:0 0 4px #000';
+    el.appendChild(lab);
+
+    r.render(sc, cam);
+    // 让截图有时间
+    el.__r = r; el.__s = sc; el.__c = cam;
+  });
+}, undefined, (e) => { hud.textContent = 'LOAD FAIL ' + e; });
+</script>
+</body>
+</html>

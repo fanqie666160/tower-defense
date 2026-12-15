@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>GPU Probe</title>
+<style>
+  body{background:#0d1117;color:#e6edf3;font:16px/1.7 "Segoe UI",system-ui;padding:32px}
+  h1{font-size:20px;margin:0 0 16px}
+  .row{margin:6px 0}
+  .k{color:#8b949e;display:inline-block;width:190px}
+  .v{color:#7ee787;font-family:Consolas,monospace}
+  .bad{color:#ff7b72}
+  #fps{font-size:34px;font-weight:700;color:#58a6ff}
+</style>
+</head>
+<body>
+<h1>WebGL / GPU 检测</h1>
+<div class="row"><span class="k">WebGL2</span><span class="v" id="v2"></span></div>
+<div class="row"><span class="k">GPU 厂商</span><span class="v" id="vendor"></span></div>
+<div class="row"><span class="k">GPU 渲染器</span><span class="v" id="renderer"></span></div>
+<div class="row"><span class="k">最大渲染尺寸</span><span class="v" id="maxtex"></span></div>
+<div class="row"><span class="k">屏幕 / DPR</span><span class="v" id="screen"></span></div>
+<div class="row"><span class="k">软件渲染(SwiftShader)</span><span class="v" id="soft"></span></div>
+<hr style="border-color:#21262d;margin:20px 0">
+<div class="row"><span class="k">2560×1600 压力测试</span><span id="fps">--</span> <span style="color:#8b949e">fps</span></div>
+<div class="row" style="color:#8b949e">每帧 6 层全屏噪声 + 4×MSAA 关闭，纯填充率</div>
+<canvas id="c" style="display:none"></canvas>
+<script>
+(function(){
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2', {antialias:false});
+  document.getElementById('v2').textContent = gl ? '可用' : '不可用';
+  if (!gl) return;
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+  const rend = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  document.getElementById('vendor').textContent = vendor;
+  document.getElementById('renderer').textContent = rend;
+  const mt = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  document.getElementById('maxtex').textContent = mt + ' px';
+  document.getElementById('screen').textContent = screen.width + '×' + screen.height + '  dpr=' + devicePixelRatio;
+  const soft = /swiftshader|software|basic render/i.test(rend);
+  const el = document.getElementById('soft');
+  el.textContent = soft ? '是（CPU 软渲染！）' : '否（硬件加速）';
+  if (soft) el.className = 'v bad';
+
+  // ---- fill-rate benchmark ----
+  const cv = document.getElementById('c');
+  cv.width = 2560; cv.height = 1600;
+  const g2 = cv.getContext('webgl2');
+  const vs = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
+  const fs = `#version 300 es
+  precision highp float; out vec4 o; uniform float t;
+  void main(){
+    vec2 uv = gl_FragCoord.xy / 2560.0;
+    vec3 col = vec3(0.0);
+    for(int i=0;i<6;i++){
+      float k = float(i)+1.0;
+      col += vec3(sin(uv.x*k*13.0+t)*cos(uv.y*k*11.0-t),
+                  sin((uv.x+uv.y)*k*9.0+t*0.7),
+                  cos(uv.x*k*7.0-uv.y*k*17.0+t)) * 0.12;
+    }
+    o = vec4(col+0.2, 1.0);
+  }`;
+  function sh(type, src){ const s = g2.createShader(type); g2.shaderSource(s, src); g2.compileShader(s); return s; }
+  const pr = g2.createProgram();
+  g2.attachShader(pr, sh(g2.VERTEX_SHADER, vs));
+  g2.attachShader(pr, sh(g2.FRAGMENT_SHADER, fs));
+  g2.linkProgram(pr); g2.useProgram(pr);
+  const buf = g2.createBuffer();
+  g2.bindBuffer(g2.ARRAY_BUFFER, buf);
+  g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), g2.STATIC_DRAW);
+  const loc = g2.getAttribLocation(pr, 'p');
+  g2.enableVertexAttribArray(loc);
+  g2.vertexAttribPointer(loc, 2, g2.FLOAT, false, 0, 0);
+  const uT = g2.getUniformLocation(pr, 't');
+  let frames = 0, t0 = 0;
+  function loop(t){
+    if (!t0) t0 = t;
+    g2.uniform1f(uT, t * 0.001);
+    g2.drawArrays(g2.TRIANGLES, 0, 3);
+    g2.finish();
+    frames++;
+    const dt = t - t0;
+    if (dt > 1500){
+      document.getElementById('fps').textContent = (frames / dt * 1000).toFixed(1);
+      frames = 0; t0 = t;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Hand Socket Fit</title>
+<style>
+  html,body{margin:0;background:#101419;overflow:hidden}
+  #lab{position:fixed;left:4px;top:2px;color:#8ff;font:12px/1.35 Consolas,monospace;z-index:9;white-space:pre;text-shadow:0 0 4px #000}
+  #out{display:block}
+</style>
+</head>
+<body>
+<div id="lab">loading…</div>
+<canvas id="out"></canvas>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script>
+const T = window.THREE;
+const q = new URLSearchParams(location.search);
+const COLS = parseInt(q.get('cols') || '8', 10);
+const CW = parseInt(q.get('cw') || '400', 10);
+const CH = parseInt(q.get('ch') || '400', 10);
+const FOV = parseFloat(q.get('fov') || '30');
+
+// 枪械局部空间里的手枪握把（量自 buildRifle 的 slab 剖面）
+const GA = new T.Vector3(0, -0.020, -0.026);
+const GB = new T.Vector3(0, -0.205, 0.070);
+const GAXIS = new T.Vector3().subVectors(GB, GA).normalize();
+const GCEN = new T.Vector3().addVectors(GA, GB).multiplyScalar(0.5);
+const GRAD = 0.024;
+// glb 里那只拳头的洞（Sculta 虚拟握把 y=0.115 z=-0.020 → glTF (0,-0.020,-0.115)）
+const HOLE = new T.Vector3(0, -0.020, -0.115);
+
+const CAND = [];
+for (const s of [1, -1]) for (let k = 0; k < 8; k++) CAND.push({ flip: s, spin: k * 45 });
+const ROWS = Math.ceil(CAND.length / COLS);
+const W = COLS * CW, H = ROWS * CH;
+
+const out = document.getElementById('out');
+out.width = W; out.height = H;
+const ctx = out.getContext('2d');
+ctx.fillStyle = '#101419'; ctx.fillRect(0, 0, W, H);
+
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1);
+r.setSize(CW, CH);
+r.setClearColor(0x101419);
+
+function makeGrip() {
+  const g = new T.Group();
+  const mat = new T.MeshStandardMaterial({ color: 0x454b53, roughness: 0.5, metalness: 0.3 });
+  const h = GA.distanceTo(GB);
+  const cyl = new T.Mesh(new T.CylinderGeometry(GRAD, GRAD * 1.08, h, 24), mat);
+  cyl.position.copy(GCEN);
+  cyl.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3().subVectors(GB, GA).normalize());
+  g.add(cyl);
+  const bx = new T.Mesh(new T.BoxGeometry(0.086, 0.058, 0.30),
+    new T.MeshStandardMaterial({ color: 0x2c3440, roughness: 0.45, metalness: 0.5 }));
+  bx.position.set(0, 0.012, -0.16);
+  g.add(bx);
+  return g;
+}
+
+function sceneFor(obj) {
+  const sc = new T.Scene();
+  sc.background = new T.Color(0x101419);
+  sc.add(new T.HemisphereLight(0xbfd4ff, 0x1c222b, 1.25));
+  const k = new T.DirectionalLight(0xfff2dc, 3.2); k.position.set(0.9, 1.2, 1.3); sc.add(k);
+  const rim = new T.DirectionalLight(0x8fb4ff, 1.4); rim.position.set(-1.3, 0.1, -0.9); sc.add(rim);
+  sc.add(obj);
+  return sc;
+}
+
+new T.GLTFLoader().load('/assets/hand/hand_r.glb?v=1', (gltf) => {
+  const src = gltf.scene;
+  const cam = new T.PerspectiveCamera(FOV, CW / CH, 0.01, 10);
+  const dir = new T.Vector3(parseFloat(q.get('dx') || '0.62'), parseFloat(q.get('dy') || '0.5'), parseFloat(q.get('dz') || '0.78')).normalize();
+  const dist = parseFloat(q.get('dist') || '0.60');
+  cam.position.copy(GCEN).add(dir.clone().multiplyScalar(dist));
+  cam.lookAt(GCEN);
+  cam.updateProjectionMatrix();
+
+  const labels = [];
+  CAND.forEach((c, i) => {
+    const root = new T.Group();
+    root.add(makeGrip());
+    const hand = src.clone(true);
+    const axis = GAXIS.clone().multiplyScalar(c.flip);
+    const qA = new T.Quaternion().setFromUnitVectors(new T.Vector3(1, 0, 0), axis);
+    const qS = new T.Quaternion().setFromAxisAngle(axis, c.spin * Math.PI / 180);
+    hand.quaternion.copy(qS).multiply(qA);
+    hand.position.copy(GCEN).sub(HOLE.clone().applyQuaternion(hand.quaternion));
+    root.add(hand);
+    const sc = sceneFor(root);
+    r.render(sc, cam);
+    if (i === 0) { window.__T0 = r.info.render.triangles; window.__C0 = r.info.render.calls; }
+    const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
+    ctx.drawImage(r.domElement, cx, cy);
+    ctx.font = '13px Consolas';
+    ctx.fillStyle = '#7ff0ff';
+    ctx.fillText(`${i}: flip${c.flip} spin${c.spin}`, cx + 6, cy + 16);
+    labels.push(`${i}: flip${c.flip} spin${c.spin}`);
+  });
+  document.getElementById('lab').textContent =
+    `tris0=${window.__T0} calls0=${window.__C0} gl=${r.getContext() ? 'ok' : 'no'}\n` + labels.join('  ');
+  window.__READY = true;
+}, undefined, () => { document.getElementById('lab').textContent = 'LOAD FAIL'; });
+</script>
+</body>
+</html>

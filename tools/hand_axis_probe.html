@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>Hand axis probe</title>
+<style>html,body{margin:0;background:#12161b}canvas{display:block}</style>
+</head>
+<body>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script>
+// 判定"拳头洞轴"到底是局部哪个轴：在拳头中心 (0,-0.018,-0.115) 处放三根细杆
+//   X=红  Y=绿  Z=蓝，从 6 个方向各渲一格。哪根杆真的穿进指缝，一眼就能看出来。
+const T = window.THREE;
+const HOLES = [[0, -0.018, -0.115]];
+const cell = 460, cols = 4, views = [
+  { n: '+X 侧看', d: [1.0, 0, 0], up: [0, 1, 0] },
+  { n: '+Y 俯看', d: [0, 1, 0.001], up: [0, 0, -1] },
+  { n: '+Z 肘后看', d: [0, 0, 1], up: [0, 1, 0] },
+  { n: '-Z 指尖看', d: [0, 0, -1], up: [0, 1, 0] },
+  { n: '+X+Z 斜', d: [0.9, 0.35, 0.6], up: [0, 1, 0] },
+  { n: '-X-Z 斜', d: [-0.9, 0.3, -0.6], up: [0, 1, 0] },
+  { n: '+X 反侧', d: [-1.0, 0, 0.02], up: [0, 1, 0] },
+  { n: '正前 46°', d: [0.6, 0.5, -0.62], up: [0, 1, 0] }
+];
+const box = document.createElement('div');
+box.style.cssText = 'display:grid;grid-template-columns:repeat(4,' + cell + 'px);gap:2px';
+document.body.appendChild(box);
+
+const _q = new URLSearchParams(location.search);
+const SRC = _q.get('f') || '/assets/hand/hand_r.glb?v=1';
+const PYY = parseFloat(_q.get('py') || '-0.018'), PZZ = parseFloat(_q.get('pz') || '-0.115');
+HOLES[0] = [0, PYY, PZZ];
+new T.GLTFLoader().load(SRC, (g) => {
+  const root = g.scene;
+  root.traverse(o => { if (o.isMesh) { o.material.side = T.DoubleSide; } });
+  const grp = new T.Group();
+  grp.add(root);
+  // 三根定位杆
+  const mk = (dir, col) => {
+    const geo = new T.CylinderGeometry(0.0045, 0.0045, 0.36, 16);
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7, roughness: 0.4 }));
+    const p = HOLES[0];
+    m.position.set(p[0], p[1], p[2]);
+    if (dir === 'x') m.rotation.z = Math.PI / 2;
+    if (dir === 'z') m.rotation.x = Math.PI / 2;
+    return m;
+  };
+  grp.add(mk('x', 0xff3344), mk('y', 0x33dd55), mk('z', 0x3388ff));
+  // 拳头中心小球
+  const s = new T.Mesh(new T.SphereGeometry(0.004, 12, 12), new T.MeshBasicMaterial({ color: 0xffffff }));
+  s.position.set(HOLES[0][0], HOLES[0][1], HOLES[0][2]);
+  grp.add(s);
+
+  const cen = new T.Vector3(0, -0.01, -0.06);
+  views.forEach((v, i) => {
+    const r = new T.WebGLRenderer({ antialias: true });
+    r.setSize(cell, cell); r.setPixelRatio(1);
+    r.setClearColor(0x12161b, 1);
+    const sc = new T.Scene(); sc.add(grp.clone(true));
+    sc.add(new T.AmbientLight(0xffffff, 0.9));
+    const d1 = new T.DirectionalLight(0xffffff, 2.2); d1.position.set(0.4, 0.8, -0.6); sc.add(d1);
+    const d2 = new T.DirectionalLight(0xaaccff, 1.0); d2.position.set(-0.7, 0.2, 0.5); sc.add(d2);
+    const cam = new T.PerspectiveCamera(32, 1, 0.01, 5);
+    const dir = new T.Vector3(...v.d).normalize();
+    cam.position.copy(cen.clone().add(dir.multiplyScalar(0.42)));
+    cam.up.set(...v.up);
+    cam.lookAt(cen);
+    r.render(sc, cam);
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:' + cell + 'px;height:' + cell + 'px';
+    wrap.appendChild(r.domElement);
+    const tag = document.createElement('div');
+    tag.textContent = v.n + '  （红=X 绿=Y 蓝=Z）';
+    tag.style.cssText = 'position:absolute;left:8px;top:6px;color:#9fe8c8;font:13px/1.4 monospace';
+    wrap.appendChild(tag);
+    box.appendChild(wrap);
+  });
+  window.__READY = true;
+}, undefined, e => { document.body.innerHTML = '<pre>FAIL ' + e + '</pre>'; });
+</script>
+</body></html>

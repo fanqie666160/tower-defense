@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>Hand stats</title></head>
+<body>
+<pre id="out">loading…</pre>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script>
+const T = window.THREE;
+new T.GLTFLoader().load(new URLSearchParams(location.search).get('f') || '/assets/hand/hand_r.glb?v=1', (g) => {
+  const pts = [];
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position;
+    const v = new T.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pts.push(v.clone()); }
+  });
+  const bbox = new T.Box3().setFromPoints(pts);
+  const lines = [];
+  lines.push('verts ' + pts.length + ' bbox ' + bbox.min.toArray().map(v=>v.toFixed(3)) + ' .. ' + bbox.max.toArray().map(v=>v.toFixed(3)));
+  // 按 z 分段统计，找出"拳头"那一段的 y/z 质心
+  for (const z0 of [-0.15, -0.12, -0.10, -0.08, -0.06, -0.04, -0.02, 0, 0.02]) {
+    let n = 0, sy = 0, sz = 0, by = [9, -9];
+    for (const p of pts) {
+      if (p.z >= z0 && p.z < z0 + 0.06) {
+        n++; sy += p.y; sz += p.z;
+        by[0] = Math.min(by[0], p.y); by[1] = Math.max(by[1], p.y);
+      }
+    }
+    lines.push(`z[${z0.toFixed(2)},${(z0+0.06).toFixed(2)}) n=${n} meanY=${(sy/n).toFixed(4)} meanZ=${(sz/n).toFixed(4)} yRange=${by[0].toFixed(3)}..${by[1].toFixed(3)}`);
+  }
+  // 找"手指尖"：z 最小的一撮点的均值
+  const sorted = pts.slice().sort((a, b) => a.z - b.z);
+  const tip = sorted.slice(0, 300);
+  const tm = new T.Vector3(); tip.forEach(p => tm.add(p)); tm.multiplyScalar(1 / tip.length);
+  lines.push('tip300 mean ' + tm.toArray().map(v => v.toFixed(4)));
+  // 沿 X 看：每个 x 分段的 y/z 质心（判断手指在哪一侧）
+  for (const x0 of [-0.05, -0.03, -0.01, 0.01, 0.03]) {
+    let n = 0, sy = 0, sz = 0;
+    for (const p of pts) if (p.x >= x0 && p.x < x0 + 0.02 && p.z < 0.05) { n++; sy += p.y; sz += p.z; }
+    lines.push(`x[${x0},${x0+0.02}) fist n=${n} meanY=${(sy/n).toFixed(4)} meanZ=${(sz/n).toFixed(4)}`);
+  }
+  document.getElementById('out').textContent = lines.join('\n');
+  window.__READY = true;
+}, undefined, e => { document.getElementById('out').textContent = 'FAIL ' + e; });
+</script>
+</body></html>

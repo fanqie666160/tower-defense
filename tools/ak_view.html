@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>AK-74M Arms Inspector</title>
+<style>
+  html,body{margin:0;background:#111;overflow:hidden}
+  #wrap{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);width:100vw;height:100vh}
+  canvas{display:block}
+  #hud{position:fixed;left:8px;top:8px;color:#9fe;font:12px/1.5 Consolas,monospace;background:#000a;padding:6px 8px;white-space:pre;z-index:9}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="hud">loading…</div>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script>
+const T = window.THREE;
+const q = new URLSearchParams(location.search);
+const URL_ = q.get('url') || '/art/arms/_download/ak74m/scene.gltf';
+const ANIM = q.get('anim') || '';
+const T_ANIM = parseFloat(q.get('t') || '0');
+const hud = document.getElementById('hud');
+const wrap = document.getElementById('wrap');
+const VIEWS = [
+  { name: '+X (右侧看)', dir: [3, 0.4, 0] },
+  { name: '-X (左侧看)', dir: [-3, 0.4, 0] },
+  { name: '+Z', dir: [0, 0.4, 3] },
+  { name: '-Z', dir: [0, 0.4, -3] },
+  { name: '+Y (俯视)', dir: [0, 3, 0.01] },
+  { name: 'FPS 视角(后方偏右上)', dir: [0.55, 0.85, 2.2] },
+];
+
+new T.GLTFLoader().load(URL_, (g) => {
+  const src = g.scene;
+  src.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(src);
+  const size = new T.Vector3(); bb.getSize(size);
+  const ctr = new T.Vector3(); bb.getCenter(ctr);
+  let tris = 0, meshes = 0; const mats = new Set();
+  src.traverse(o => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.material) mats.add(o.material.name || o.material.uuid); } });
+  const anims = (g.animations || []).map(a => a.name + '(' + a.duration.toFixed(2) + 's)');
+  const mixer = new T.AnimationMixer(src);
+  let activeClip = null;
+  if (g.animations && g.animations.length) {
+    const clip = ANIM ? (g.animations.find(a => a.name.indexOf(ANIM) >= 0) || g.animations[0]) : g.animations[0];
+    activeClip = clip;
+    const act = mixer.clipAction(clip); act.play();
+    mixer.setTime(T_ANIM);
+  }
+  src.updateMatrixWorld(true);
+  hud.textContent =
+    `bbox min ${bb.min.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `bbox max ${bb.max.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `size ${size.toArray().map(v=>v.toFixed(3)).join(', ')}  center ${ctr.toArray().map(v=>v.toFixed(3)).join(', ')}\n` +
+    `meshes ${meshes} tris ${Math.round(tris)} materials ${mats.size}\n` +
+    `anims: ${anims.join(', ')}\nplaying: ${activeClip ? activeClip.name + ' @' + T_ANIM + 's' : 'none'}\n红=X 绿=Y 蓝=Z`;
+
+  const radius = Math.max(size.x, size.y, size.z) * 0.9;
+  let views = VIEWS;
+  if (q.get('single')) {
+    wrap.style.gridTemplateColumns = '1fr';
+    wrap.style.gridTemplateRows = '1fr';
+    const dir = (q.get('dir') || '0.55,0.85,2.2').split(',').map(Number);
+    views = [{ name: q.get('label') || 'single', dir: dir, dist: parseFloat(q.get('dist') || '2.4'), fov: parseFloat(q.get('fov') || '32') }];
+  }
+  views.forEach(v => {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:relative;border:1px solid #333';
+    wrap.appendChild(el);
+    const r = new T.WebGLRenderer({ antialias: true, alpha: false });
+    r.setPixelRatio(1);
+    r.setSize(el.clientWidth, el.clientHeight);
+    r.setClearColor(0x23272e);
+    r.toneMapping = T.ACESFilmicToneMapping;
+    el.appendChild(r.domElement);
+
+    const sc = new T.Scene();
+    sc.add(new T.HemisphereLight(0xdfe8ff, 0x30343c, 1.9));
+    const d = new T.DirectionalLight(0xffffff, 2.6); d.position.set(2, 3, 4); sc.add(d);
+    const d2 = new T.DirectionalLight(0x88aaff, 1.0); d2.position.set(-3, 1, -2); sc.add(d2);
+
+    const obj = src.clone(true);
+    obj.position.sub(ctr);
+    sc.add(obj);
+    sc.add(new T.AxesHelper(radius * 0.5));
+    sc.add(new T.GridHelper(radius * 2.2, 10, 0x445566, 0x223344));
+
+    const cam = new T.PerspectiveCamera(v.fov || 32, el.clientWidth / el.clientHeight, 0.01, 100);
+    if (q.get('eye')) {
+      const eye = q.get('eye').split(',').map(Number);
+      const at = (q.get('at') || '0,0,0').split(',').map(Number);
+      cam.position.set(eye[0], eye[1], eye[2]);
+      cam.lookAt(at[0], at[1], at[2]);
+    } else {
+      const dir = new T.Vector3(...v.dir).normalize();
+      cam.position.copy(dir.multiplyScalar(radius * (v.dist || 2.4)));
+      cam.lookAt(0, 0, 0);
+    }
+
+    const lab = document.createElement('div');
+    lab.textContent = v.name;
+    lab.style.cssText = 'position:absolute;left:6px;top:4px;color:#cfe;font:12px Consolas;text-shadow:0 0 4px #000';
+    el.appendChild(lab);
+    r.render(sc, cam);
+  });
+  window.__src = src; window.__mixer = mixer; window.__clip = activeClip;
+  window.__ready = true;
+}, undefined, (e) => { hud.textContent = 'LOAD FAIL ' + (e && e.message || e); window.__ready = 'fail'; });
+</script>
+</body>
+</html>

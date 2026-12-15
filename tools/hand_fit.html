@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Hand Fit Grid</title>
+<style>
+  html,body{margin:0;background:#0b0e13;overflow:hidden}
+  #lab{position:fixed;left:4px;top:2px;color:#8ff;font:12px/1.3 Consolas,monospace;z-index:9;text-shadow:0 0 4px #000;white-space:pre}
+</style>
+</head>
+<body>
+<div id="lab">loading…</div>
+<script src="/lib/three.global.js"></script>
+<script src="/lib/GLTFLoader.global.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/models.js"></script>
+<script>
+const T = window.THREE;
+const q = new URLSearchParams(location.search);
+const COLS = parseInt(q.get('cols') || '4', 10);
+const CW = parseInt(q.get('cw') || '620', 10);
+const CH = parseInt(q.get('ch') || '420', 10);
+const MODE = q.get('mode') || 'rot';
+const HS = parseFloat(q.get('hs') || '0.52');
+const VFOV = parseFloat(q.get('fov') || '75');
+
+function rotSets() {
+  const out = [], axes = [[1,0,0],[0,1,0],[0,0,1]];
+  const perms = [[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
+  for (const p of perms) for (const sx of [1,-1]) for (const sy of [1,-1]) for (const sz of [1,-1]) {
+    const c0 = axes[p[0]].map(v=>v*sx), c1 = axes[p[1]].map(v=>v*sy), c2 = axes[p[2]].map(v=>v*sz);
+    const m = new T.Matrix4().set(c0[0],c1[0],c2[0],0, c0[1],c1[1],c2[1],0, c0[2],c1[2],c2[2],0, 0,0,0,1);
+    if (Math.abs(m.determinant() - 1) > 1e-6) continue;
+    const e = new T.Euler().setFromRotationMatrix(m, 'XYZ');
+    out.push([e.x, e.y, e.z]);
+  }
+  return out;
+}
+const deg = (r) => Math.round(r * 180 / Math.PI);
+// buildGripHand 的腕点（镜像 + yaw 之后）
+const WR = (function () {
+  const PZ = 0.028, YAW = 0.735, MX = -1;
+  const ca = Math.cos(YAW), sa = Math.sin(YAW);
+  const p = [0.043 * MX, -0.196, 0.034];
+  const x = p[0], y = p[1], z = p[2] - PZ;
+  return [x * ca + z * sa, y, -x * sa + z * ca + PZ];
+})();
+const CAND = [];
+if (MODE === 'socket') {
+  // 握把套接：glb +X → 握把轴，再绕轴自旋 spin 度；把"拳头洞"摆到握把中点
+  const GA = new T.Vector3(0, -0.020, -0.026), GB = new T.Vector3(0, -0.205, 0.070);
+  const axis = new T.Vector3().subVectors(GB, GA).normalize().multiplyScalar(parseFloat(q.get('flip') || '1'));
+  const cen = new T.Vector3().addVectors(GA, GB).multiplyScalar(0.5);
+  const hole = new T.Vector3(0, parseFloat(q.get('hy') || '-0.020'), parseFloat(q.get('hz') || '-0.115'));
+  const spins = (q.get('spins') || '0,45,90,135,180,225,270,315').split(',').map(Number);
+  const sc = parseFloat(q.get('hs') || '0.85');
+  for (const sp of spins) {
+    const qA = new T.Quaternion().setFromUnitVectors(new T.Vector3(1, 0, 0), axis);
+    const qS = new T.Quaternion().setFromAxisAngle(axis, sp * Math.PI / 180);
+    const qq = qS.multiply(qA);
+    const pos = cen.clone().sub(hole.clone().applyQuaternion(qq).multiplyScalar(sc));
+    CAND.push({ pos: [pos.x, pos.y, pos.z], quat: qq, scale: sc, tag: `socket spin ${sp} sc ${sc}` });
+  }
+} else if (MODE === 'auto') {
+  // 从 buildGripHand 的真实骨架反解：腕点 / 肘点 / 手背法线都是它自己算出来的
+  const PZ = 0.028, YAW = 0.735, MX = -1;
+  const yaw = (p) => {
+    const ca = Math.cos(YAW), sa = Math.sin(YAW);
+    const x = p[0], y = p[1], z = p[2] - PZ;
+    return [x * ca + z * sa, y, -x * sa + z * ca + PZ];
+  };
+  const Pw = yaw([0.043 * MX, -0.196, 0.034]);
+  const Pe = yaw([0.092 * MX, -0.452, 0.140]);
+  const e = new T.Vector3(Pe[0] - Pw[0], Pe[1] - Pw[1], Pe[2] - Pw[2]);
+  const armLen = e.length(); e.normalize();
+  const nrm = new T.Vector3(0.741, 0, -0.671);
+  const sgn = parseFloat(q.get('flip') || '-1');
+  const n0 = nrm.clone().multiplyScalar(sgn * -1);      // 手背朝向（gun 空间）
+  const n = n0.clone().sub(e.clone().multiplyScalar(n0.dot(e))).normalize();
+  const i = new T.Vector3().crossVectors(n, e).normalize();   // glb +X
+  const R = new T.Matrix4().makeBasis(i, n, e);          // 列 = glb 基向量在 gun 空间的像
+  const eu = new T.Euler().setFromRotationMatrix(R, 'XYZ');
+  const glbWristToElbow = 0.302;
+  const sc = HS > 0 ? HS : armLen / glbWristToElbow;
+  // 关键：glb 的原点不是腕点，拳头中心在局部 (0,-0.020,-0.115)。
+  // 把"拳头"而不是原点摆到腕点，手才真的握住枪，而不是悬在机匣上。
+  const hole = new T.Vector3(0, -0.020, -0.115);
+  const hw = hole.clone().applyQuaternion(new T.Quaternion().setFromRotationMatrix(R)).multiplyScalar(sc);
+  const P = new T.Vector3(Pw[0], Pw[1], Pw[2]).sub(hw);
+  // 微调（枪械局部空间）
+  const off = (q.get('off') || '0,0,0').split(',').map(Number);
+  P.x += off[0] || 0; P.y += off[1] || 0; P.z += off[2] || 0;
+  const tag = `auto2 wrist ${Pw.map(v => v.toFixed(3))} euler ${deg(eu.x)}/${deg(eu.y)}/${deg(eu.z)} scale ${sc.toFixed(3)} flip ${sgn}`;
+  CAND.push({ pos: [P.x, P.y, P.z], quat: new T.Quaternion().setFromRotationMatrix(R), tag, scale: sc });
+  window.__AUTO = tag;
+} else if (MODE === 'pos') {
+  const bx = parseFloat(q.get('bx') || '0.043'), by = parseFloat(q.get('by') || '-0.19'), bz = parseFloat(q.get('bz') || '0.03');
+  const dx = parseFloat(q.get('dx') || '0.015'), dy = parseFloat(q.get('dy') || '0.02'), dz = parseFloat(q.get('dz') || '0.02');
+  const r = (q.get('rot') || '0,0,-90').split(',').map(d => d * Math.PI / 180);
+  for (let i = -1; i <= 2; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+    CAND.push({ pos: [bx + i*dx, by + j*dy, bz + k*dz], rot: r, tag: `p ${(bx+i*dx).toFixed(3)},${(by+j*dy).toFixed(3)},${(bz+k*dz).toFixed(3)}` });
+  }
+} else {
+  const pp = (q.get('pp') || '').split(',').map(Number);
+  const base = (pp.length === 3 && pp.every(v => !isNaN(v))) ? pp : [0, -0.1125, 0.022];   // 默认=握把中点
+  rotSets().forEach((r, i) => CAND.push({ pos: base, rot: r, scale: HS, tag: `#${i} ${deg(r[0])}/${deg(r[1])}/${deg(r[2])}` }));
+}
+
+const ROWS = Math.ceil(CAND.length / COLS);
+const W = COLS * CW, H = ROWS * CH;
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.setClearColor(0x0d1017);
+renderer.setScissorTest(true);
+document.body.appendChild(renderer.domElement);
+
+function buildScene(root) {
+  const sc = new T.Scene();
+  sc.background = new T.Color(0x0d1017);
+  sc.add(new T.HemisphereLight(0x9fb6d8, 0x1a1f28, 1.0));
+  const key = new T.DirectionalLight(0xfff2dc, 2.4); key.position.set(5, 8, 3); sc.add(key);
+  const rim = new T.DirectionalLight(0x7ea8ff, 1.2); rim.position.set(-7, 2, -5); sc.add(rim);
+  const wp = new T.PointLight(0xffe9c8, 2.35, 3.4, 2); wp.position.set(0, 0.15, 0.25); sc.add(wp);
+  sc.add(root);
+  return sc;
+}
+
+Models.loadHandGLB('/assets/hand/hand_r.glb?v=1', () => {
+  const hold = Models.WEAPON_HOLD.rifle;
+  const cam = new T.PerspectiveCamera(VFOV, CW / CH, 0.005, 60);
+  // 相机：默认玩家眼位看正前方；aim=1 时自动瞄准"握把中点"（枪械局部 0,-0.1125,0.022）
+  const camPos = (q.get('cam') || '0,0,0').split(',').map(Number);
+  let lookAt = (q.get('look') || '0,0,-1').split(',').map(Number);
+  if (q.get('aim') === '1') {
+    const probe = new T.Object3D();
+    probe.scale.setScalar(hold.scale);
+    probe.position.set(hold.pos[0], hold.pos[1], hold.pos[2]);
+    probe.rotation.set(hold.rot[0], hold.rot[1], hold.rot[2]);
+    probe.updateMatrixWorld(true);
+    const wp = new T.Vector3(0, -0.1125, 0.022).applyMatrix4(probe.matrixWorld);
+    lookAt = [wp.x, wp.y, wp.z];
+  }
+  cam.position.set(camPos[0], camPos[1], camPos[2]);
+  cam.lookAt(new T.Vector3(lookAt[0], lookAt[1], lookAt[2]));
+  cam.updateProjectionMatrix();
+
+  CAND.forEach((c, i) => {
+    const root = Models.makeWeapon('rifle');
+    root.scale.setScalar(hold.scale);
+    root.position.set(hold.pos[0], hold.pos[1], hold.pos[2]);
+    root.rotation.set(hold.rot[0], hold.rot[1], hold.rot[2]);
+    const hand = root.getObjectByName('handGLB');
+    if (hand) {
+      if (c.quat) hand.quaternion.copy(c.quat);
+      else hand.rotation.set(c.rot[0], c.rot[1], c.rot[2]);
+      hand.position.set(c.pos[0], c.pos[1], c.pos[2]);
+      hand.scale.setScalar(c.scale || HS);
+    }
+    const sc = buildScene(root);
+    const cx = (i % COLS) * CW, cy = H - (Math.floor(i / COLS) + 1) * CH;
+    renderer.setViewport(cx, cy, CW, CH);
+    renderer.setScissor(cx, cy, CW, CH);
+    renderer.render(sc, cam);
+  });
+
+  // 标注层：用 DOM 叠在 canvas 上（截图可读到）
+  const lab = document.getElementById('lab');
+  lab.textContent = CAND.map((c, i) => `${i}: ${c.tag}`).join('\n');
+  window.__READY = true;
+}, () => { document.getElementById('lab').textContent = 'HAND LOAD FAIL'; });
+</script>
+</body>
+</html>
