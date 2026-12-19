@@ -1,0 +1,23 @@
+﻿# 验收产物不进版本控制
+assets/playtests/
+*.log
+Thumbs.db
+.DS_Store
+
+# 依赖与本地工具
+node_modules/
+.verify/
+
+# 验收截图（1.2G）：只保留文字报告入库
+验收输出/**/*.png
+验收输出/**/*.jpg
+验收输出/**/*.jpeg
+验收输出/**/*.webp
+
+# 提交包里的压缩包（单独分发）
+提交包/*.zip
+
+# 美术源与备份快照（246M，另行归档）
+art/
+
+*.tmp
