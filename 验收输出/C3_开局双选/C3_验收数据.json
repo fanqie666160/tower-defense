@@ -1,0 +1,78 @@
+{
+  "card": "C3",
+  "at": "2026-12-11T01:10:53.228Z",
+  "asserts": 13,
+  "cards": [
+    {
+      "school": "arcane",
+      "outcome": "共鸣 · 双附魔",
+      "pair": "arcane_arcane"
+    },
+    {
+      "school": "mechanical",
+      "outcome": "反应 · 电磁麻痹",
+      "pair": "arcane_mechanical"
+    },
+    {
+      "school": "melee",
+      "outcome": "反应 · 附魔斩击",
+      "pair": "arcane_melee"
+    }
+  ],
+  "combos": [
+    {
+      "pair": "arcane_arcane",
+      "kind": "resonance",
+      "name": "双附魔"
+    },
+    {
+      "pair": "arcane_mechanical",
+      "kind": "reaction",
+      "name": "电磁麻痹"
+    },
+    {
+      "pair": "arcane_melee",
+      "kind": "reaction",
+      "name": "附魔斩击"
+    },
+    {
+      "pair": "arcane_mechanical",
+      "kind": "reaction",
+      "name": "电磁麻痹"
+    },
+    {
+      "pair": "mechanical_mechanical",
+      "kind": "resonance",
+      "name": "弹药共享"
+    },
+    {
+      "pair": "mechanical_melee",
+      "kind": "reaction",
+      "name": "破甲弹幕"
+    },
+    {
+      "pair": "arcane_melee",
+      "kind": "reaction",
+      "name": "附魔斩击"
+    },
+    {
+      "pair": "mechanical_melee",
+      "kind": "reaction",
+      "name": "破甲弹幕"
+    },
+    {
+      "pair": "melee_melee",
+      "kind": "resonance",
+      "name": "标记共享"
+    }
+  ],
+  "after": {
+    "phase": "combat",
+    "core": 250,
+    "material": 17
+  },
+  "timeout": {
+    "phase": "combat",
+    "ally": "mechanical"
+  }
+}

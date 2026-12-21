@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Boss 预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1018;overflow:hidden;font:13px/1.6 system-ui,"Microsoft YaHei"}
+  #hud{position:fixed;left:14px;top:12px;color:#cfe0f5;background:rgba(10,18,30,.72);
+       border:1px solid rgba(120,160,210,.28);border-radius:8px;padding:8px 12px}
+  #hud b{color:#ffb37a}
+  #tip{position:fixed;left:14px;bottom:12px;color:#7d92ab;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">Boss 三角面 <b id="tris">—</b> ｜ mesh <b id="dc">—</b></div>
+<div id="tip">boss_preview：?v=front|q34|close|side</div>
+<script src="lib/three.global.js"></script>
+<script src="js/config.js"></script>
+<script src="js/models.js"></script>
+<script>
+(function(){
+  const T = window.THREE;
+  const W = innerWidth, H = innerHeight;
+  const renderer = new T.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.34;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x0b1018);
+  scene.fog = new T.FogExp2(0x0b1018, 0.012);
+
+  const camera = new T.PerspectiveCamera(46, W/H, 0.2, 300);
+  const q = new URLSearchParams(location.search);
+  const view = q.get('v') || 'q34';
+  if (view === 'front') { camera.position.set(0, 7.2, 17); camera.lookAt(0, 6, 0); }
+  else if (view === 'close') { camera.position.set(3.6, 6.6, 7.2); camera.lookAt(0, 6.6, 0); }
+  else if (view === 'side') { camera.position.set(16, 7, 2); camera.lookAt(0, 6, 0); }
+  else { camera.position.set(11, 8, 13); camera.lookAt(0, 5.8, 0); }
+
+  /* 地面 */
+  const ground = new T.Mesh(
+    new T.CircleGeometry(40, 64).rotateX(-Math.PI / 2),
+    new T.MeshStandardMaterial({ color: 0x4a4a46, roughness: 0.95 })
+  );
+  scene.add(ground);
+
+  scene.add(new T.HemisphereLight(0x5c78a8, 0x16130f, 1.05));
+  const moon = new T.DirectionalLight(0xaec6ea, 1.85);
+  moon.position.set(-9, 16, 12);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  const sc = moon.shadow.camera;
+  sc.left = -14; sc.right = 14; sc.top = 16; sc.bottom = -6; sc.near = 1; sc.far = 60;
+  moon.shadow.bias = -0.0005;
+  scene.add(moon);
+
+  const warm = new T.PointLight(0xff8a3c, 2.6, 22, 2);
+  warm.position.set(5, 1.4, 5);
+  scene.add(warm);
+  const warm2 = new T.PointLight(0xff7a3c, 1.6, 18, 2);
+  warm2.position.set(-6, 1.2, -3);
+  scene.add(warm2);
+  const rim = new T.DirectionalLight(0x6f8fc0, 0.8);
+  rim.position.set(8, 6, -12);
+  scene.add(rim);
+
+  const boss = window.Models.makeEnemy('boss');
+  boss.position.set(0, 0, 0);
+  scene.add(boss);
+
+  let tris = 0, meshes = 0;
+  boss.traverse(o => {
+    if (o.isMesh && o.geometry) {
+      meshes++;
+      const p = o.geometry.attributes.position;
+      tris += (o.geometry.index ? o.geometry.index.count : p.count) / 3;
+    }
+  });
+  document.getElementById('tris').textContent = Math.round(tris).toLocaleString();
+  document.getElementById('dc').textContent = meshes;
+
+  renderer.render(scene, camera);
+  window.__ready = true;
+  if (q.get('spin')) {
+    let a = 0;
+    (function loop(){
+      a += 0.004;
+      camera.position.set(Math.cos(a) * 15, 7.5, Math.sin(a) * 15);
+      camera.lookAt(0, 5.8, 0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
+

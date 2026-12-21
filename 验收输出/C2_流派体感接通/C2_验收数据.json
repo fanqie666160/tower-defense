@@ -1,0 +1,40 @@
+{
+  "card": "C2",
+  "at": "2026-12-11T01:11:27.017Z",
+  "asserts": 11,
+  "resonance": [
+    {
+      "pair": "arcane_arcane",
+      "boost": 0.1,
+      "name": "双附魔"
+    },
+    {
+      "pair": "mechanical_mechanical",
+      "boost": 0.1,
+      "name": "弹药共享"
+    },
+    {
+      "pair": "melee_melee",
+      "boost": 0.1,
+      "name": "标记共享"
+    }
+  ],
+  "reaction": [
+    {
+      "pair": "arcane_mechanical",
+      "boost": 0.16,
+      "name": "电磁麻痹"
+    },
+    {
+      "pair": "arcane_melee",
+      "boost": 0.16,
+      "name": "附魔斩击"
+    },
+    {
+      "pair": "mechanical_melee",
+      "boost": 0.16,
+      "name": "破甲弹幕"
+    }
+  ],
+  "fps": 5.6
+}

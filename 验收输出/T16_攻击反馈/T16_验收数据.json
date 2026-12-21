@@ -1,0 +1,14 @@
+{
+  "card": "T16",
+  "at": "2026-12-11T00:43:19.996Z",
+  "asserts": 13,
+  "charge": {
+    "peakSpawned": 20,
+    "converged": 14
+  },
+  "trail": {
+    "peakSpawned": 4,
+    "peakActive": 4
+  },
+  "fps": 5.5
+}

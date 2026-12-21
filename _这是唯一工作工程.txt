@@ -1,0 +1,12 @@
+这是唯一工作工程（主工程）。
+
+- 用户 2026-12-07 明确：项目只在 E:/workbuddy工作区/ 下做，唯一工作副本就是本目录。
+- 一键联机启动：双击 一键联机测试.bat（它 cd /d "%~dp0"，启动的就是本目录）。
+- 本地单机调试：http://127.0.0.1:8099/index.html（需在本目录起 http 服务）。
+- 已包含：联机修复/房间 UI/Boss 三阶段（12-07）+ F04 手势清扫 + 队友可见 + 核心每波修复 + T16B 打击爽感。
+- 验收：tools/ 下各 .cjs，跑法 NODE_PATH="C:/Users/3510805147/simcraft/kit/node_modules" node tools/T16B.cjs
+  （本工程没装 playwright-core，需要借全局那份；换电脑要改路径或 npm i playwright-core --no-save）
+
+不要再去这几个地方改：
+- E:/DEEPSEEK/01-项目工程/.../prototype      （旧分叉，已停用）
+- E:/workbuddy工作区/01_塔防P0执行/02_塔防原型_浏览器版  （旧镜像快照，已标废弃）

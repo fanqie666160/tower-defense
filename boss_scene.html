@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Boss 在古堡里</title>
+<style>
+  html,body{margin:0;height:100%;background:#08101a;overflow:hidden;font:13px/1.6 system-ui,"Microsoft YaHei"}
+  #hud{position:fixed;left:14px;top:12px;color:#cfe0f5;background:rgba(10,18,30,.72);
+       border:1px solid rgba(120,160,210,.28);border-radius:8px;padding:8px 12px}
+  #hud b{color:#ffb37a}
+  #tip{position:fixed;left:14px;bottom:12px;color:#7d92ab;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">Boss <b id="tris">—</b> 面 ｜ mesh <b id="dc">—</b></div>
+<div id="tip">boss_scene：?v=hero|wide|low</div>
+<script src="lib/three.global.js"></script>
+<script src="js/config.js"></script>
+<script src="js/models.js"></script>
+<script src="js/castle.js"></script>
+<script>
+(function(){
+  const T = window.THREE;
+  const W = innerWidth, H = innerHeight;
+  const renderer = new T.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x0a1220);
+  scene.fog = new T.FogExp2(0x0a1220, 0.006);
+
+  const camera = new T.PerspectiveCamera(48, W/H, 0.2, 500);
+  const q = new URLSearchParams(location.search);
+  const view = q.get('v') || 'hero';
+  if (view === 'wide') { camera.position.set(17, 6.5, 21); camera.lookAt(0, 8, 0); }
+  else if (view === 'low') { camera.position.set(4.2, 1.5, 9.5); camera.lookAt(0, 9.5, 0); }
+  else { camera.position.set(6.2, 2.0, 14.5); camera.lookAt(0, 7.4, 0); }
+
+  /* 古堡 */
+  scene.add(window.Castle.build({ seed: 20261212, ground: true }));
+
+  /* Boss 站在台座顶面（1.06 m） */
+  const boss = window.Models.makeEnemy('boss');
+  boss.position.set(0, 1.06, 0);
+  boss.rotation.y = Math.PI * 0.06;
+  scene.add(boss);
+
+  let tris = 0, meshes = 0;
+  boss.traverse(o => {
+    if (o.isMesh && o.geometry) {
+      meshes++;
+      const p = o.geometry.attributes.position;
+      tris += (o.geometry.index ? o.geometry.index.count : p.count) / 3;
+    }
+  });
+  document.getElementById('tris').textContent = Math.round(tris).toLocaleString();
+  document.getElementById('dc').textContent = meshes;
+
+  scene.add(new T.HemisphereLight(0x4e6a94, 0x14120f, 0.9));
+  const moon = new T.DirectionalLight(0xa9c0e6, 1.55);
+  moon.position.set(-26, 52, 40);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  const sc = moon.shadow.camera;
+  sc.left = -30; sc.right = 30; sc.top = 30; sc.bottom = -20; sc.near = 1; sc.far = 160;
+  moon.shadow.bias = -0.0006;
+  scene.add(moon);
+  const fill = new T.DirectionalLight(0x5d7ea8, 0.5);
+  fill.position.set(22, 12, -18);
+  scene.add(fill);
+  /* 台座四角暖光，模拟石灯照在甲壳上 */
+  for (const a of [0.8, 2.4, 3.95, 5.55]) {
+    const l = new T.PointLight(0xff8a3c, 3.4, 18, 2);
+    l.position.set(Math.cos(a) * 4.9, 2.4, Math.sin(a) * 4.9);
+    scene.add(l);
+  }
+
+  renderer.render(scene, camera);
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
+

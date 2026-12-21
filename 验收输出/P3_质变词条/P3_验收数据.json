@@ -1,0 +1,128 @@
+{
+ "nomad": {
+  "picked": true,
+  "moving": true,
+  "dropped": true,
+  "before": {
+   "x": 3,
+   "z": 14
+  },
+  "after": {
+   "x": 3,
+   "z": 10
+  },
+  "cd": 8,
+  "cdCfg": 8
+ },
+ "ovl": {
+  "base": 2.5,
+  "hp0": 4997.1,
+  "hp1": 4972.1,
+  "lost": 25,
+  "res": {
+   "hit": 1,
+   "dmg": 25,
+   "tower": "mg"
+  },
+  "towers": 0,
+  "cd": 12
+ },
+ "reso": {
+  "trail": [
+   {
+    "type": "mg",
+    "charge": 0.2,
+    "rateBonusT": 0,
+    "rateBonusMul": 1
+   },
+   {
+    "type": "mg",
+    "charge": 0.4,
+    "rateBonusT": 0,
+    "rateBonusMul": 1
+   },
+   {
+    "type": "mg",
+    "charge": 0.6,
+    "rateBonusT": 0,
+    "rateBonusMul": 1
+   },
+   {
+    "type": "mg",
+    "charge": 0.8,
+    "rateBonusT": 0,
+    "rateBonusMul": 1
+   },
+   {
+    "type": "mg",
+    "charge": 0,
+    "rateBonusT": 3,
+    "rateBonusMul": 0.5
+   }
+  ],
+  "after": {
+   "type": "mg",
+   "charge": 0,
+   "rateBonusT": 3,
+   "rateBonusMul": 0.5
+  },
+  "step": 0.2,
+  "dur": 3
+ },
+ "rec": {
+  "m0": 0,
+  "r": {
+   "type": "mg",
+   "got": 12
+  },
+  "m1": 12,
+  "sellValue": 12,
+  "towers": 0
+ },
+ "bp": {
+  "ok": true,
+  "hp": 80,
+  "n0": 0,
+  "n1": 1,
+  "cd": 15,
+  "cost": 20
+ },
+ "fb": {
+  "a0": 10,
+  "a1": 13,
+  "dead": true,
+  "add": 3
+ },
+ "syn": {
+  "need": [
+   "resonance",
+   "feedback",
+   "nomad"
+  ],
+  "all": true,
+  "owned": [
+   "nomad",
+   "overload",
+   "resonance",
+   "recycle",
+   "bloodpact",
+   "feedback"
+  ],
+  "on1": true,
+  "loopOn1": true,
+  "on2": false,
+  "on3": true
+ },
+ "loopBonus": {
+  "charged": {
+   "started": true,
+   "got": 3
+  },
+  "plain": {
+   "started": true,
+   "got": 0
+  },
+  "loopOn": true,
+  "bonus": 3
+ }
+}

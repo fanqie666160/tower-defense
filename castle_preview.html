@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>古堡场景预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#070d16;overflow:hidden;font:13px/1.6 system-ui,"Microsoft YaHei"}
+  #hud{position:fixed;left:14px;top:12px;color:#cfe0f5;background:rgba(10,18,30,.72);
+       border:1px solid rgba(120,160,210,.28);border-radius:8px;padding:8px 12px}
+  #hud b{color:#8fd0ff;font-weight:600}
+  #tip{position:fixed;left:14px;bottom:12px;color:#7d92ab;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">三角面 <b id="tris">—</b> ｜ draw call <b id="dc">—</b></div>
+<div id="tip">castle.js 预览：古堡预览 · 城墙 R48–52 · 角塔 12 座 · 双门楼 · ?v=orbit|gate|wall|inside|top</div>
+<script src="lib/three.global.js"></script>
+<script src="js/castle.js"></script>
+<script>
+(function(){
+  const T = window.THREE;
+  const W = innerWidth, H = innerHeight;
+  const renderer = new T.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.32;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x0a1220);
+  scene.fog = new T.FogExp2(0x0a1220, 0.0034);
+
+  const camera = new T.PerspectiveCamera(52, W/H, 0.4, 700);
+  const q = new URLSearchParams(location.search);
+  const view = q.get('v') || 'orbit';
+  function place(){
+    if(view === 'top'){ camera.position.set(0.1, 210, 0.1); camera.lookAt(0, 0, 0); return; }
+    if(view === 'gate'){ camera.position.set(72, 9, 0); camera.lookAt(0, 10, 0); return; }
+    if(view === 'wall'){ camera.position.set(-10, 1.7, -34); camera.lookAt(6, 11, -52); return; }
+    if(view === 'inside'){ camera.position.set(0, 14, 26); camera.lookAt(0, 8, 0); return; }
+    if(view === 'court'){ camera.position.set(0, 5.2, 15.5); camera.lookAt(0, 1.1, 0); return; }
+    camera.position.set(-96, 56, 84); camera.lookAt(0, 6, 0);
+  }
+  place();
+
+  const hemi = new T.HemisphereLight(0x4a6288, 0x14140f, 1.15);
+  scene.add(hemi);
+  const moon = new T.DirectionalLight(0xa9c0e6, 1.15);
+  moon.position.set(-30, 54, 44);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  const sc = moon.shadow.camera;
+  sc.left = -86; sc.right = 86; sc.top = 86; sc.bottom = -86; sc.near = 1; sc.far = 320;
+  moon.shadow.bias = -0.0006;
+  moon.shadow.normalBias = 0.04;
+  scene.add(moon);
+  const fill = new T.DirectionalLight(0x5d7ea8, 0.55);
+  fill.position.set(30, 16, -26);
+  scene.add(fill);
+  const warm = new T.PointLight(0xff9a4a, 1.5, 26, 2);
+  warm.position.set(0, 4, 12);
+  scene.add(warm);
+
+  const root = window.Castle.build({ seed: 20261212 });
+  scene.add(root);
+
+  let tris = 0;
+  root.traverse(o => { if (o.isMesh && o.geometry) tris += o.geometry.attributes.position.count / 3; });
+  document.getElementById('tris').textContent = Math.round(tris).toLocaleString();
+  document.getElementById('dc').textContent = '2';
+
+  renderer.render(scene, camera);
+  window.__ready = true;
+  if(q.get('spin')){
+    let a = 0;
+    (function loop(){
+      a += 0.0025;
+      camera.position.set(Math.cos(a)*52, 26, Math.sin(a)*52);
+      camera.lookAt(0, 6, 0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
+
+
+

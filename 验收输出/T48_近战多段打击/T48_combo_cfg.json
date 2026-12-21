@@ -1,0 +1,206 @@
+{
+ "swing": {
+  "down": {
+   "dur": 0.3,
+   "reach": 0.26,
+   "roll": 0.03
+  },
+  "up": {
+   "dur": 0.3,
+   "reach": 0.24,
+   "roll": 0.026
+  },
+  "wide": {
+   "dur": 0.34,
+   "reach": 0.32,
+   "roll": 0.038
+  },
+  "stab": {
+   "dur": 0.17,
+   "reach": 0.36,
+   "roll": 0.012
+  },
+  "rev": {
+   "dur": 0.11,
+   "reach": 0.06,
+   "roll": 0.004
+  },
+  "spin": {
+   "dur": 0.46,
+   "reach": 0.34,
+   "roll": 0.05
+  },
+  "stabR": {
+   "dur": 0.17,
+   "reach": 0.36,
+   "roll": 0.012
+  },
+  "thrust": {
+   "dur": 0.24,
+   "reach": 0.46,
+   "roll": 0.02
+  },
+  "revR": {
+   "dur": 0.11,
+   "reach": 0.06,
+   "roll": 0.004
+  },
+  "rip": {
+   "dur": 0.26,
+   "reach": 0.11,
+   "roll": 0.01
+  }
+ },
+ "weapons": {
+  "staff": {
+   "damage": 16,
+   "rof": 1.35,
+   "comboSeq": null
+  },
+  "dagger": {
+   "damage": 22,
+   "rof": 2.8,
+   "combo": [
+    22,
+    24,
+    30
+   ],
+   "comboWindow": 1,
+   "comboSeq": [
+    {
+     "name": "快刺",
+     "kind": "stab",
+     "dmg": 22,
+     "hitAt": 0.38
+    },
+    {
+     "name": "反刺",
+     "kind": "stabR",
+     "dmg": 24,
+     "hitAt": 0.38
+    },
+    {
+     "name": "虚空突刺",
+     "kind": "thrust",
+     "dmg": 30,
+     "hitAt": 0.44,
+     "dash": true,
+     "pierce": {
+      "dmg": 12,
+      "radius": 1.35
+     }
+    }
+   ]
+  },
+  "rifle": {
+   "damage": 8,
+   "rof": 6.5,
+   "comboSeq": null
+  },
+  "chainsaw": {
+   "damage": 6,
+   "rof": 9,
+   "combo": [
+    6,
+    8,
+    15
+   ],
+   "comboWindow": 1,
+   "comboSeq": [
+    {
+     "name": "推进",
+     "kind": "rev",
+     "dmg": 6,
+     "hitAt": 0.2
+    },
+    {
+     "name": "回拉",
+     "kind": "revR",
+     "dmg": 8,
+     "hitAt": 0.2
+    },
+    {
+     "name": "撕裂",
+     "kind": "rip",
+     "dmg": 5,
+     "cdMul": 2.2,
+     "beats": [
+      {
+       "at": 0.14,
+       "dmg": 5
+      },
+      {
+       "at": 0.44,
+       "dmg": 5
+      },
+      {
+       "at": 0.76,
+       "dmg": 5,
+       "big": true
+      }
+     ]
+    }
+   ]
+  },
+  "longsword": {
+   "damage": 15,
+   "rof": 1.7,
+   "combo": [
+    15,
+    18,
+    22,
+    44
+   ],
+   "comboWindow": 1.15,
+   "comboSeq": [
+    {
+     "name": "下劈",
+     "kind": "down",
+     "dmg": 15,
+     "hitAt": 0.4,
+     "splash": 0.7
+    },
+    {
+     "name": "上撩",
+     "kind": "up",
+     "dmg": 18,
+     "hitAt": 0.4,
+     "splash": 0.72
+    },
+    {
+     "name": "横扫",
+     "kind": "wide",
+     "dmg": 22,
+     "hitAt": 0.4,
+     "splash": 0.85
+    },
+    {
+     "name": "回旋斩",
+     "kind": "spin",
+     "cdMul": 1.12,
+     "beats": [
+      {
+       "at": 0.36,
+       "dmg": 24,
+       "type": "fan",
+       "halfDeg": 115,
+       "range": 3.3
+      },
+      {
+       "at": 0.7,
+       "dmg": 20,
+       "type": "nova",
+       "radius": 3,
+       "big": true
+      }
+     ]
+    }
+   ]
+  },
+  "shortbow": {
+   "damage": 13,
+   "rof": 2.2,
+   "comboSeq": null
+  }
+ }
+}

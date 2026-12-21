@@ -1,0 +1,169 @@
+{
+ "brk": {
+  "塔前": 140,
+  "塔后": 132,
+  "玩家前": 104,
+  "玩家后": 104,
+  "塔距": 1.68
+ },
+ "shd": {
+  "front": {
+   "type": "shielder",
+   "before": 120,
+   "after": 90,
+   "lost": 30,
+   "dead": false
+  },
+  "back": {
+   "type": "shielder",
+   "before": 120,
+   "after": 20,
+   "lost": 100,
+   "dead": false
+  },
+  "yaw": 0,
+  "shieldMesh": true
+ },
+ "bomb": {
+  "前": 100,
+  "后": 65,
+  "掉血": 35,
+  "残留自爆虫": 0,
+  "用时": 0.64
+ },
+ "spl": {
+  "n0": 1,
+  "dead": true,
+  "n1": 2,
+  "分裂数": 2,
+  "类型": [
+   "swarm",
+   "swarm"
+  ]
+ },
+ "waves": [
+  {
+   "wave": 1,
+   "types": [
+    "swarm"
+   ],
+   "has": []
+  },
+  {
+   "wave": 2,
+   "types": [
+    "swarm",
+    "bomber"
+   ],
+   "has": [
+    "bomber"
+   ]
+  },
+  {
+   "wave": 3,
+   "types": [
+    "swarm",
+    "armored",
+    "shielder"
+   ],
+   "has": [
+    "shielder"
+   ]
+  },
+  {
+   "wave": 4,
+   "types": [
+    "swarm",
+    "flyer",
+    "breaker",
+    "hunter"
+   ],
+   "has": [
+    "breaker"
+   ]
+  },
+  {
+   "wave": 5,
+   "types": [
+    "swarm",
+    "armored",
+    "bomber",
+    "splitter",
+    "hunter"
+   ],
+   "has": [
+    "bomber",
+    "splitter"
+   ]
+  },
+  {
+   "wave": 6,
+   "types": [
+    "boss"
+   ],
+   "has": []
+  }
+ ],
+ "mod": {
+  "rows": [
+   {
+    "type": "breaker",
+    "variant": true,
+    "anim": true,
+    "body": true,
+    "shield": false
+   },
+   {
+    "type": "shielder",
+    "variant": true,
+    "anim": true,
+    "body": true,
+    "shield": true
+   },
+   {
+    "type": "bomber",
+    "variant": true,
+    "anim": true,
+    "body": true,
+    "shield": false
+   },
+   {
+    "type": "splitter",
+    "variant": true,
+    "anim": true,
+    "body": true,
+    "shield": false
+   }
+  ],
+  "dc0": 120,
+  "dc1": 116
+ },
+ "shot": {
+  "rows": [
+   {
+    "type": "breaker",
+    "x": -3.6,
+    "z": 5
+   },
+   {
+    "type": "shielder",
+    "x": -1.2,
+    "z": 5
+   },
+   {
+    "type": "bomber",
+    "x": 1.2,
+    "z": 5
+   },
+   {
+    "type": "splitter",
+    "x": 3.6,
+    "z": 5
+   }
+  ],
+  "cam": [
+   0,
+   14
+  ]
+ }
+}

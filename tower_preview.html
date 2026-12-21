@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>火焰塔 glb 预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#0c0d10;overflow:hidden;font:13px/1.6 ui-monospace,Consolas,monospace;color:#c8ccd4}
+  #hud{position:fixed;left:14px;top:12px;padding:10px 12px;background:rgba(10,12,16,.82);border:1px solid #23262e;border-radius:8px;max-width:44vw;white-space:pre-wrap}
+  #tip{position:fixed;right:14px;bottom:12px;color:#7a828f}
+</style>
+</head>
+<body>
+<div id="hud">loading…</div>
+<div id="tip">?deg=0..360&nbsp;&nbsp;&nbsp;turret 旋转角度</div>
+<script src="lib/three.global.js"></script>
+<script src="lib/GLTFLoader.global.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const DEG = Q.has('deg') ? parseFloat(Q.get('deg')) : 28;
+const TY  = Q.has('ty') ? parseFloat(Q.get('ty')) : 0;    // 炮塔旋转（度）
+const OPT = Q.get('src') === 'opt';
+const SHADOW = Q.get('shadow') !== '0';
+const SRC = OPT ? 'assets/towers/tower_flame_opt.glb' : 'assets/towers/tower_flame.glb';
+const hud = document.getElementById('hud');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = SHADOW;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c0d10);
+scene.fog = new THREE.Fog(0x0c0d10, 14, 30);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 200);
+const R = 8.2;
+camera.position.set(Math.sin(DEG * Math.PI / 180) * R, 2.6, Math.cos(DEG * Math.PI / 180) * R);
+camera.lookAt(0, 1.45, 0);
+
+// 光：冷月主光 + 暖补 + 轮廓
+const key = new THREE.DirectionalLight(0xbcd0ff, 2.1);
+key.position.set(-4.5, 7.5, 4.5);
+key.castShadow = SHADOW;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -3;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffd0a0, 0.55);
+fill.position.set(5, 3, 2);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0x8fb6ff, 0.9);
+rim.position.set(1, 4, -6);
+scene.add(rim);
+scene.add(new THREE.HemisphereLight(0x2a3550, 0x14121a, 0.55));
+
+// 地面
+const gp = new THREE.Mesh(
+  new THREE.CircleGeometry(16, 48),
+  new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.95, metalness: 0 })
+);
+gp.rotation.x = -Math.PI / 2;
+gp.receiveShadow = true;
+scene.add(gp);
+const grid = new THREE.GridHelper(24, 24, 0x1c2230, 0x161a22);
+grid.position.y = 0.002;
+scene.add(grid);
+
+let turret = null, base = null;
+const lines = [];
+new THREE.GLTFLoader().load(SRC, g => {
+  const root = g.scene;
+  root.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      const m = o.material;
+      if (m && m.emissive && m.emissiveIntensity > 1) m.emissiveIntensity = Math.min(2.2, m.emissiveIntensity);
+    }
+    if (o.name === 'Tower_Flame_Turret') turret = o;
+    if (o.name === 'Tower_Flame_Base') base = o;
+  });
+  scene.add(root);
+  root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(root);
+  const sz = bb.getSize(new THREE.Vector3());
+  let tris = 0;
+  root.traverse(o => { if (o.isMesh && o.geometry.index) tris += o.geometry.index.count / 3; });
+  lines.push((OPT ? '优化版' : '原版') + ' glb 已加载 | 阴影 ' + (SHADOW ? '开' : '关'));
+  lines.push('尺寸 W/H/D: ' + sz.x.toFixed(2) + ' / ' + sz.y.toFixed(2) + ' / ' + sz.z.toFixed(2));
+  lines.push('三角面: ' + Math.round(tris));
+  lines.push('turret: ' + (turret ? 'ok  y=' + turret.position.y.toFixed(2) : '缺失'));
+  lines.push('base: ' + (base ? 'ok' : '缺失'));
+  lines.push('height 落点 y: ' + bb.min.y.toFixed(3));
+  hud.textContent = lines.join('\n');
+  window.__probe = { ready: true, size: { x: sz.x, y: sz.y, z: sz.z }, tris, turretY: turret ? turret.position.y : null };
+  if (turret) turret.rotation.y = TY * Math.PI / 180;
+}, undefined, e => { hud.textContent = '加载失败: ' + e; });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+(function loop() {
+  requestAnimationFrame(loop);
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
+

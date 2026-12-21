@@ -1,0 +1,292 @@
+{
+ "seeds": [
+  {
+   "seed": 1,
+   "nodes": [
+    "combat",
+    "rest",
+    "shop",
+    "boss",
+    "rest",
+    "event",
+    "boss",
+    "rest",
+    "combat",
+    "boss"
+   ],
+   "sizes": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 7,
+   "nodes": [
+    "combat",
+    "elite",
+    "rest",
+    "boss",
+    "rest",
+    "boss",
+    "rest",
+    "elite",
+    "boss"
+   ],
+   "sizes": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 42,
+   "nodes": [
+    "combat",
+    "rest",
+    "boss",
+    "combat",
+    "shop",
+    "boss",
+    "combat",
+    "event",
+    "elite",
+    "boss"
+   ],
+   "sizes": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 2026,
+   "nodes": [
+    "combat",
+    "rest",
+    "shop",
+    "boss",
+    "combat",
+    "rest",
+    "shop",
+    "boss",
+    "combat",
+    "boss"
+   ],
+   "sizes": [
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "seed": 99991,
+   "nodes": [
+    "combat",
+    "shop",
+    "boss",
+    "rest",
+    "combat",
+    "elite",
+    "boss",
+    "combat",
+    "boss"
+   ],
+   "sizes": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "begin": {
+  "run": {
+   "nodes": [
+    "combat",
+    "elite",
+    "shop",
+    "combat",
+    "boss",
+    "shop",
+    "elite",
+    "boss",
+    "rest",
+    "elite",
+    "boss"
+   ],
+   "layers": [
+    [
+     "combat"
+    ],
+    [
+     "elite",
+     "shop"
+    ],
+    [
+     "combat"
+    ],
+    [
+     "boss"
+    ],
+    [
+     "shop",
+     "elite"
+    ],
+    [
+     "boss"
+    ],
+    [
+     "rest",
+     "elite"
+    ],
+    [
+     "boss"
+    ]
+   ],
+   "idx": 1,
+   "path": [
+    "combat"
+   ],
+   "cur": "combat",
+   "waveN": 1,
+   "seed": 20261210,
+   "phase": "combat",
+   "ev": null,
+   "evDone": false,
+   "shopBought": 0,
+   "options": [
+    "elite",
+    "shop"
+   ]
+  },
+  "plan": {
+   "count": 12,
+   "hpMul": 1,
+   "countMul": 1,
+   "boss": false,
+   "type": "combat",
+   "bossKind": null
+  },
+  "state": {
+   "wave": 1,
+   "core": 300,
+   "towers": 0,
+   "enemies": 0,
+   "playerHp": 104,
+   "ammo": 30,
+   "buildCd": 0.08,
+   "soul": false,
+   "down": false,
+   "phase": "combat",
+   "hunters": 0,
+   "bossHp": 0,
+   "bossPhase": 0,
+   "bossImmune": null,
+   "covers": 5,
+   "disarm": 0
+  }
+ },
+ "five": {
+  "combat": "combat",
+  "rest": "map",
+  "elite": "combat",
+  "shop": "shop",
+  "event": "event"
+ },
+ "rest": {
+  "hp0": 50,
+  "hp1": 81,
+  "maxHp": 104,
+  "towers": 2,
+  "hurtBefore": 1,
+  "allFull": true,
+  "phase": "map"
+ },
+ "elite": {
+  "plan": {
+   "count": 13,
+   "hpMul": 1.6,
+   "countMul": 0.7,
+   "boss": false,
+   "type": "elite",
+   "bossKind": null
+  },
+  "baseHp": 15,
+  "hpNow": 24,
+  "baseCount": 18,
+  "expectCount": 13,
+  "m0": 5
+ },
+ "eliteClear": {
+  "m": 25,
+  "phase": "upgrade"
+ },
+ "shop": {
+  "n": 3,
+  "slots": [
+   "perk",
+   "extraSlot",
+   "repairAll"
+  ],
+  "cant": 3,
+  "phase": "shop",
+  "mat0": 0
+ },
+ "bought": {
+  "okBuy": true,
+  "extra": 1,
+  "mat": 70,
+  "phase": "shop"
+ },
+ "evs": {
+  "merchantPoor": {
+   "ok": false,
+   "reason": "poor"
+  },
+  "merchantPoorMat": 0,
+  "merchantPay": {
+   "ok": true,
+   "msg": "商人收了 50 建材，什么也没给。"
+  },
+  "merchantMat": 50,
+  "altar": {
+   "ok": true,
+   "msg": "祭坛吞掉 20 点生命，塔位 +1。"
+  },
+  "altarHp": 80,
+  "altarSlot": 1,
+  "cache": {
+   "ok": true,
+   "msg": "弹药 +20"
+  },
+  "cacheAmmo": 30,
+  "ids": [
+   "merchant",
+   "altar",
+   "cache"
+  ]
+ }
+}

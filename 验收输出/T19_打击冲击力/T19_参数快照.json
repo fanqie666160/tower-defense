@@ -1,0 +1,274 @@
+{
+ "cfg": {
+  "hitStop": {
+   "hit": 0.034,
+   "heavy": 0.078,
+   "kill": 0.105,
+   "cap": 0.12,
+   "slow": 0.08
+  },
+  "shake": {
+   "hit": 0.55,
+   "heavy": 1,
+   "kill": 1.7,
+   "decay": 6.5,
+   "autoMul": 0.7
+  },
+  "punch": {
+   "fov": 6,
+   "dip": 0.055,
+   "back": 0.12
+  },
+  "hit3": {
+   "white": 0.075,
+   "knock": 0.3,
+   "squash": 0.1,
+   "dist": 0.34
+  },
+  "muzzle": {
+   "show": false,
+   "pulse": false,
+   "flashT": 0.042,
+   "lightT": 0.085,
+   "lightPeak": 3.2
+  },
+  "dmg": {
+   "bigAt": 30,
+   "mergeMs": 240
+  },
+  "kick": {
+   "pos": 0.2,
+   "rot": 0.22
+  },
+  "flash": {
+   "kill": 0.45,
+   "boss": 0.72,
+   "killMs": 150
+  },
+  "swing": {
+   "down": {
+    "dur": 0.3,
+    "reach": 0.26,
+    "roll": 0.03
+   },
+   "up": {
+    "dur": 0.3,
+    "reach": 0.24,
+    "roll": 0.026
+   },
+   "wide": {
+    "dur": 0.34,
+    "reach": 0.32,
+    "roll": 0.038
+   },
+   "stab": {
+    "dur": 0.17,
+    "reach": 0.36,
+    "roll": 0.012
+   },
+   "rev": {
+    "dur": 0.11,
+    "reach": 0.06,
+    "roll": 0.004
+   }
+  },
+  "cone": {
+   "halfDeg": 58,
+   "splashMul": 0.72
+  },
+  "fastMelee": {
+   "hitStop": 0.016,
+   "shakeMul": 0.4,
+   "knockMul": 1.15
+  },
+  "meleeKnockMul": 1.9,
+  "perWeapon": {
+   "rifle": {
+    "stop": 1,
+    "shake": 1,
+    "knock": 1,
+    "spark": 16769184,
+    "shot": "rifle"
+   },
+   "shortbow": {
+    "stop": 1.22,
+    "shake": 0.82,
+    "knock": 1.4,
+    "spark": 13107120,
+    "shot": "bow"
+   },
+   "staff": {
+    "stop": 1.34,
+    "shake": 1.1,
+    "knock": 1.25,
+    "spark": 10320895,
+    "shot": "staff"
+   },
+   "longsword": {
+    "stop": 1.45,
+    "shake": 1.15,
+    "knock": 1.55,
+    "spark": 16769162,
+    "shot": "sword"
+   },
+   "dagger": {
+    "stop": 1.05,
+    "shake": 0.7,
+    "knock": 1.1,
+    "spark": 13213951,
+    "shot": "dagger"
+   },
+   "chainsaw": {
+    "stop": 1,
+    "shake": 0.55,
+    "knock": 1.15,
+    "spark": 16747100,
+    "shot": "saw"
+   }
+  },
+  "reloadTone": {
+   "rifle": "metal",
+   "shortbow": "arrow",
+   "staff": "arcane",
+   "dagger": "whet",
+   "longsword": "whet",
+   "chainsaw": "engine"
+  },
+  "eject": {
+   "count": 2,
+   "speed": 3.6,
+   "life": 0.42,
+   "color": 16764778
+  },
+  "arrow": {
+   "life": 0.15,
+   "len": 0.55,
+   "color": 13107120
+  },
+  "footstep": {
+   "dist": 1.8,
+   "runMul": 1.35,
+   "surface": "stone",
+   "enabled": true
+  },
+  "bgm": {
+   "enabled": true,
+   "menuOnLoad": true,
+   "duckOnShot": true
+  },
+  "t16": {
+   "charge": {
+    "count": 12,
+    "radius": 0.42,
+    "near": 0.05,
+    "life": 0.5,
+    "spin": 3.4,
+    "emitEvery": 0.05,
+    "color": 10320895,
+    "size": 0.028
+   },
+   "trail": {
+    "count": 16,
+    "life": 0.26,
+    "size": 0.045,
+    "emitEvery": 0.018,
+    "color": 16769162
+   }
+  }
+ },
+ "hit": {
+  "shake": 0.385,
+  "hitStop": 0.034,
+  "hitStopPeak": 0.034,
+  "sfxCalls": 1,
+  "hitmark": "0",
+  "floatAnim": "dmgPop",
+  "floatBig": false,
+  "crosshair": "scale(1.13)"
+ },
+ "kill": {
+  "hitStop": 0.105,
+  "hitStopPeak": 0.105,
+  "kick": 0,
+  "kickPeakSeen": 1.06,
+  "particles": 19,
+  "floatTexts": 1,
+  "fps": 0,
+  "hitmark": "1",
+  "fire": 1,
+  "hit": 1,
+  "kill": 1,
+  "flash": false,
+  "light": 2.35,
+  "shake": 1.7,
+  "fov": 75,
+  "fovPunch": 2.5,
+  "camDip": 0.035,
+  "domFlash": 1,
+  "flashOpacity": 0.45,
+  "bigNums": 0,
+  "hitStreak": 1,
+  "swing": {
+   "kind": "",
+   "t": 1,
+   "roll": 0,
+   "slashCount": 0,
+   "arcOn": false,
+   "off": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "rx": 0,
+    "ry": 0,
+    "rz": 0
+   }
+  }
+ },
+ "burst": {
+  "hitStop": 0.105,
+  "hitStopPeak": 0.105,
+  "kick": 0,
+  "kickPeakSeen": 0,
+  "particles": 80,
+  "floatTexts": 0,
+  "fps": 0,
+  "hitmark": "1",
+  "fire": 1,
+  "hit": 1,
+  "kill": 11,
+  "flash": false,
+  "light": 2.35,
+  "shake": 1.7,
+  "fov": 75,
+  "fovPunch": 2.5,
+  "camDip": 0.035,
+  "domFlash": 3,
+  "flashOpacity": 0.45,
+  "bigNums": 0,
+  "hitStreak": 1,
+  "swing": {
+   "kind": "",
+   "t": 1,
+   "roll": 0,
+   "slashCount": 0,
+   "arcOn": false,
+   "off": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "rx": 0,
+    "ry": 0,
+    "rz": 0
+   }
+  }
+ },
+ "tune": {
+  "shake": 0.994,
+  "hitStopPeak": 0.055
+ },
+ "streak": [
+  1,
+  2,
+  3
+ ]
+}

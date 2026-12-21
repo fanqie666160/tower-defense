@@ -1,0 +1,335 @@
+{
+  "tag": "round2_final",
+  "notes": {
+    "menu": {
+      "postfx": {
+        "pfx": true,
+        "gtao": {
+          "enabled": true,
+          "intensity": 0.9
+        },
+        "ssao": {
+          "enabled": false,
+          "radius": 0.35
+        },
+        "smaa": {
+          "enabled": true
+        },
+        "passes": [
+          "pass:on",
+          "gtao:on",
+          "ssao:off",
+          "bloom:on",
+          "pass:on",
+          "grade:on",
+          "smaa:on"
+        ],
+        "pixelRatio": 1
+      },
+      "matup": {
+        "loaded": [
+          "wall",
+          "metalDark",
+          "metalBright",
+          "wood",
+          "leather",
+          "fabric"
+        ],
+        "patched": {
+          "towerMeshes": 42,
+          "prop": 4,
+          "decor": 2,
+          "cover": 0
+        },
+        "err": null
+      },
+      "castle": {
+        "tris": 31252,
+        "detail": {
+          "chamfer": 0.06,
+          "displaced": true,
+          "cracks": {
+            "n": 22,
+            "tris": 44
+          }
+        },
+        "children": [
+          "castle_floor:4272",
+          "castle:75120",
+          "castle_prop_stone:4848",
+          "castle_prop_wood:7668",
+          "castle_prop_iron:1512",
+          "castle_cloth:336",
+          "castle_glow:4908",
+          "castle_cracks:132"
+        ],
+        "cracks": {
+          "opacity": 0.88,
+          "transparent": true,
+          "hasAlphaMap": true,
+          "tris": 44
+        }
+      }
+    },
+    "wave": {
+      "postfx": {
+        "pfx": true,
+        "gtao": {
+          "enabled": true,
+          "intensity": 0.9
+        },
+        "ssao": {
+          "enabled": false,
+          "radius": 0.35
+        },
+        "smaa": {
+          "enabled": true
+        },
+        "passes": [
+          "pass:on",
+          "gtao:on",
+          "ssao:off",
+          "bloom:on",
+          "pass:on",
+          "grade:on",
+          "smaa:on"
+        ],
+        "pixelRatio": 1
+      },
+      "matup": {
+        "loaded": [
+          "wall",
+          "metalDark",
+          "metalBright",
+          "wood",
+          "leather",
+          "fabric"
+        ],
+        "patched": {
+          "towerMeshes": 42,
+          "prop": 4,
+          "decor": 2,
+          "cover": 1
+        },
+        "err": null
+      },
+      "castle": {
+        "tris": 31252,
+        "detail": {
+          "chamfer": 0.06,
+          "displaced": true,
+          "cracks": {
+            "n": 22,
+            "tris": 44
+          }
+        },
+        "children": [
+          "castle_floor:4272",
+          "castle:75120",
+          "castle_prop_stone:4848",
+          "castle_prop_wood:7668",
+          "castle_prop_iron:1512",
+          "castle_cloth:336",
+          "castle_glow:4908",
+          "castle_cracks:132"
+        ],
+        "cracks": {
+          "opacity": 0.88,
+          "transparent": true,
+          "hasAlphaMap": true,
+          "tris": 44
+        }
+      }
+    },
+    "towers": {
+      "postfx": {
+        "pfx": true,
+        "gtao": {
+          "enabled": true,
+          "intensity": 0.9
+        },
+        "ssao": {
+          "enabled": false,
+          "radius": 0.35
+        },
+        "smaa": {
+          "enabled": true
+        },
+        "passes": [
+          "pass:on",
+          "gtao:on",
+          "ssao:off",
+          "bloom:on",
+          "pass:on",
+          "grade:on",
+          "smaa:on"
+        ],
+        "pixelRatio": 1
+      },
+      "matup": {
+        "loaded": [
+          "wall",
+          "metalDark",
+          "metalBright",
+          "wood",
+          "leather",
+          "fabric"
+        ],
+        "patched": {
+          "towerMeshes": 42,
+          "prop": 4,
+          "decor": 2,
+          "cover": 1
+        },
+        "err": null
+      },
+      "castle": {
+        "tris": 31252,
+        "detail": {
+          "chamfer": 0.06,
+          "displaced": true,
+          "cracks": {
+            "n": 22,
+            "tris": 44
+          }
+        },
+        "children": [
+          "castle_floor:4272",
+          "castle:75120",
+          "castle_prop_stone:4848",
+          "castle_prop_wood:7668",
+          "castle_prop_iron:1512",
+          "castle_cloth:336",
+          "castle_glow:4908",
+          "castle_cracks:132"
+        ],
+        "cracks": {
+          "opacity": 0.88,
+          "transparent": true,
+          "hasAlphaMap": true,
+          "tris": 44
+        }
+      }
+    },
+    "boss": {
+      "postfx": {
+        "pfx": true,
+        "gtao": {
+          "enabled": true,
+          "intensity": 0.9
+        },
+        "ssao": {
+          "enabled": false,
+          "radius": 0.35
+        },
+        "smaa": {
+          "enabled": true
+        },
+        "passes": [
+          "pass:on",
+          "gtao:on",
+          "ssao:off",
+          "bloom:on",
+          "pass:on",
+          "grade:on",
+          "smaa:on"
+        ],
+        "pixelRatio": 1
+      },
+      "matup": {
+        "loaded": [
+          "wall",
+          "metalDark",
+          "metalBright",
+          "wood",
+          "leather",
+          "fabric"
+        ],
+        "patched": {
+          "towerMeshes": 42,
+          "prop": 4,
+          "decor": 2,
+          "cover": 1
+        },
+        "err": null
+      },
+      "castle": {
+        "tris": 31252,
+        "detail": {
+          "chamfer": 0.06,
+          "displaced": true,
+          "cracks": {
+            "n": 22,
+            "tris": 44
+          }
+        },
+        "children": [
+          "castle_floor:4272",
+          "castle:75120",
+          "castle_prop_stone:4848",
+          "castle_prop_wood:7668",
+          "castle_prop_iron:1512",
+          "castle_cloth:336",
+          "castle_glow:4908",
+          "castle_cracks:132"
+        ],
+        "cracks": {
+          "opacity": 0.88,
+          "transparent": true,
+          "hasAlphaMap": true,
+          "tris": 44
+        }
+      }
+    }
+  },
+  "start": {
+    "fps": 2,
+    "dc": 375,
+    "tris": {
+      "frame": 793718,
+      "calls": 270
+    }
+  },
+  "wave": {
+    "fps": 1,
+    "dc": 469,
+    "tris": {
+      "frame": 801030,
+      "calls": 342
+    }
+  },
+  "boss": {
+    "fps": 2,
+    "dc": 703,
+    "tris": {
+      "frame": 1006092,
+      "calls": 468
+    }
+  },
+  "state": {
+    "wave": 10,
+    "core": 276,
+    "towers": 4,
+    "enemies": 25,
+    "playerHp": 106,
+    "ammo": 30,
+    "buildCd": 0,
+    "soul": false,
+    "down": false,
+    "phase": "upgrade",
+    "hunters": 0,
+    "bossHp": 2280,
+    "bossPhase": 0,
+    "bossImmune": "weapon",
+    "covers": 5,
+    "disarm": 0,
+    "stage": 1,
+    "stageName": "外墙缺口",
+    "waveHpMul": 1.9,
+    "endless": false,
+    "types": {
+      "swarm": 24,
+      "boss": 1
+    }
+  }
+}

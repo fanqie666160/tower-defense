@@ -1,0 +1,325 @@
+{
+ "fail": 0,
+ "rows": [
+  "PASS glb.staff.ready  file=true http=true",
+  "PASS glb.longsword.ready  file=true http=true",
+  "PASS glb.rifle.ready  file=true http=true",
+  "PASS glb.core.ready  file=true http=true",
+  "PASS glb.boss.ready  file=true http=true",
+  "PASS glb.ally.ready  file=true http=true",
+  "PASS glb.scrap.ready  file=true http=true",
+  "PASS glb.airTower.ready  file=true http=true",
+  "PASS glb.drop.ready  file=true http=true",
+  "PASS tower.flame.ready  file=true http=true",
+  "PASS tower.mg.ready  file=true http=true",
+  "PASS tower.frost.ready  file=true http=true",
+  "PASS tower.wall.ready  file=true http=true",
+  "PASS tower.pierce.ready  file=true http=true",
+  "PASS tower.drone.ready  file=true http=true",
+  "PASS packed(file)  file=true http=true",
+  "PASS decor.mode  file=\"glb\" http=\"glb\"",
+  "PASS pbr.mat.wall  file=true http=true",
+  "PASS pbr.mat.floor  file=true http=true",
+  "PASS pbr.hdri  file=true http=true",
+  "PASS matup.loaded  file=\"[\\\"wall\\\",\\\"metalDark\\\",\\\"metalBright\\\",\\\"wood\\\",\\\"leather\\\",\\\"fabric\\\"]\" http=\"[\\\"wall\\\",\\\"metalDark\\\",\\\"metalBright\\\",\\\"wood\\\",\\\"leather\\\",\\\"fabric\\\"]\"",
+  "PASS matup.patched.prop  file=4 http=4",
+  "PASS matup.patched.decor  file=2 http=2"
+ ],
+ "file": {
+  "pack": {
+   "ready": true,
+   "tried": true,
+   "settled": true,
+   "wait": 0,
+   "packed": true,
+   "keys": [
+    "boss",
+    "tower_flame",
+    "tower_mg",
+    "tower_frost",
+    "tower_wall",
+    "tower_pierce",
+    "tower_drone",
+    "staff",
+    "core",
+    "ally",
+    "longsword",
+    "rifle",
+    "scrapper",
+    "tower",
+    "dropship",
+    "decor_lantern"
+   ]
+  },
+  "staff": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "longsword": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "hand": {
+   "ready": false,
+   "failed": false,
+   "loading": false
+  },
+  "rifle": {
+   "ready": true,
+   "failed": false,
+   "loading": false,
+   "clips": 8
+  },
+  "core": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "boss": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "ally": {
+   "ready": true,
+   "failed": false,
+   "loading": false,
+   "clips": [
+    "idle",
+    "run",
+    "walk"
+   ]
+  },
+  "scrap": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "airTower": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "drop": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "towers": {
+   "flame": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "mg": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "frost": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "wall": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "pierce": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "drone": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   }
+  },
+  "decor": {
+   "mode": "glb",
+   "tris": 22120
+  },
+  "pbr": {
+   "hdri": true,
+   "env": true,
+   "mat": {
+    "wall": true,
+    "floor": true,
+    "arena": true
+   },
+   "envInt": 0.5,
+   "bgIsTex": true,
+   "stageDecor": false,
+   "err": null,
+   "texPack": true,
+   "w": true,
+   "f": true
+  },
+  "matup": {
+   "loaded": [
+    "wall",
+    "metalDark",
+    "metalBright",
+    "wood",
+    "leather",
+    "fabric"
+   ],
+   "texPack": true,
+   "patched": {
+    "towerMeshes": 42,
+    "prop": 4,
+    "decor": 2,
+    "cover": 1
+   },
+   "err": null
+  },
+  "texKeys": 21,
+  "hdriB64": true,
+  "elapsedSec": 12.3,
+  "warns": []
+ },
+ "http": {
+  "pack": {
+   "ready": false,
+   "tried": false,
+   "settled": false,
+   "wait": 0,
+   "packed": false,
+   "keys": []
+  },
+  "staff": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "longsword": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "hand": {
+   "ready": false,
+   "failed": false,
+   "loading": false
+  },
+  "rifle": {
+   "ready": true,
+   "failed": false,
+   "loading": false,
+   "clips": 8
+  },
+  "core": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "boss": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "ally": {
+   "ready": true,
+   "failed": false,
+   "loading": false,
+   "clips": [
+    "idle",
+    "run",
+    "walk"
+   ]
+  },
+  "scrap": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "airTower": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "drop": {
+   "ready": true,
+   "failed": false,
+   "loading": false
+  },
+  "towers": {
+   "flame": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "mg": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "frost": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "wall": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "pierce": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   },
+   "drone": {
+    "ready": true,
+    "failed": false,
+    "loading": false
+   }
+  },
+  "decor": {
+   "mode": "glb",
+   "tris": 22120
+  },
+  "pbr": {
+   "hdri": true,
+   "env": true,
+   "mat": {
+    "wall": true,
+    "floor": true,
+    "arena": true
+   },
+   "envInt": 0.5,
+   "bgIsTex": true,
+   "stageDecor": false,
+   "err": null,
+   "texPack": false,
+   "w": true,
+   "f": true
+  },
+  "matup": {
+   "loaded": [
+    "wall",
+    "metalDark",
+    "metalBright",
+    "wood",
+    "leather",
+    "fabric"
+   ],
+   "texPack": false,
+   "patched": {
+    "towerMeshes": 42,
+    "prop": 4,
+    "decor": 2,
+    "cover": 1
+   },
+   "err": null
+  },
+  "texKeys": 0,
+  "hdriB64": true,
+  "elapsedSec": 5.1,
+  "warns": []
+ }
+}

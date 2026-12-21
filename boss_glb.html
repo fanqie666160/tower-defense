@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Boss GLB 预览（混元3D）</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden;font:13px/1.5 "Microsoft YaHei",sans-serif;color:#cfd6e2}
+  #hud{position:fixed;left:12px;top:12px;white-space:pre;background:rgba(0,0,0,.55);padding:10px 12px;border-radius:8px;z-index:9}
+  #hud b{color:#7fd4ff}
+</style>
+</head>
+<body>
+<div id="hud">加载中…</div>
+<script src="lib/three.global.js"></script>
+<script src="lib/GLTFLoader.global.js"></script>
+<script>
+(function () {
+  const Q = new URLSearchParams(location.search);
+  const ARM = Q.has('arm') ? parseFloat(Q.get('arm')) : 0;
+  const DEG = Q.has('deg') ? parseFloat(Q.get('deg')) : 32;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1014);
+  scene.fog = new THREE.FogExp2(0x0d1014, 0.018);
+
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 600);
+
+  scene.add(new THREE.HemisphereLight(0xaec4e0, 0x2a221c, 1.05));
+  const key = new THREE.DirectionalLight(0xffe6c9, 2.6); key.position.set(-6, 9, 7); key.castShadow = false;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
+  key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+  key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x86b4ff, 0.85); fill.position.set(8, 5, -4); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xff7a44, 1.5); rim.position.set(2, 4, -9); scene.add(rim);
+
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(60, 64),
+    new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.95 })
+  );
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  const hud = document.getElementById('hud');
+  const root = new THREE.Group(); scene.add(root);
+  let arms = {}, H = 1.96, box = null;
+
+  new THREE.GLTFLoader().load('assets/boss/boss.glb', gltf => {
+    const obj = gltf.scene;
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0x7d7266, roughness: 0.88, metalness: 0.06,
+      emissive: 0x140f0b, emissiveIntensity: 1.0
+    });
+    obj.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = true; o.receiveShadow = true;
+        o.material = stoneMat;
+        if (o.name.indexOf('Joint') === 0) o.scale.setScalar(0.55);
+        if (o.name.indexOf('ArmL') === 0) { arms.L = o; o.userData.baseQ = o.quaternion.clone(); }
+        if (o.name.indexOf('ArmR') === 0) { arms.R = o; o.userData.baseQ = o.quaternion.clone(); }
+        if (o.name.indexOf('Arm') !== 0 && o.name.indexOf('Joint') !== 0) arms.body = o;
+      }
+    });
+    // 包围盒
+    const b = new THREE.Box3().setFromObject(obj);
+    const size = b.getSize(new THREE.Vector3());
+    H = size.y;
+    // 落地 + 居中
+    obj.position.y -= b.min.y;
+    obj.position.x -= (b.min.x + b.max.x) / 2;
+    obj.position.z -= (b.min.z + b.max.z) / 2;
+    root.add(obj);
+
+    const lines = [];
+    lines.push('<b>boss.glb 已加载</b>');
+    obj.traverse(o => {
+      const t = o.isMesh ? (o.geometry.index ? o.geometry.index.count / 3 : 0) : 0;
+      lines.push('  ' + (o.name || o.type) + (o.isMesh ? '  ' + t.toFixed(0) + ' tris' : ''));
+    });
+    lines.push('尺寸 W/D/H: ' + size.x.toFixed(2) + ' / ' + size.z.toFixed(2) + ' / ' + size.y.toFixed(2));
+    lines.push('arms: L=' + !!arms.L + '  R=' + !!arms.R + '  body=' + !!arms.body);
+    lines.push('arm 角度(R xyz): ' + (arms.R ? arms.R.rotation.x.toFixed(2) : '-'));
+    if (arms.L) {
+      lines.push('ArmL pos: ' + arms.L.position.toArray().map(v => v.toFixed(3)).join(', '));
+      lines.push('ArmL scale: ' + arms.L.scale.toArray().map(v => v.toFixed(3)).join(', '));
+      lines.push('ArmL baseQ: ' + arms.L.userData.baseQ.toArray().map(v => v.toFixed(3)).join(', '));
+    }
+    hud.innerHTML = lines.join('\n');
+    window.__probe = { ready: true, size, arms: Object.keys(arms) };
+  }, undefined, e => { hud.textContent = '加载失败: ' + e.message; window.__probe = { ready: false, err: String(e) }; });
+
+  // 相机环绕
+  const R = 4.4, CY = 1.1;
+  camera.position.set(Math.sin(DEG * Math.PI / 180) * R, 2.05, Math.cos(DEG * Math.PI / 180) * R);
+  camera.lookAt(0, CY, 0);
+
+  // 手臂角度（四元数增量，避免覆盖节点自带的朝向）
+  const AXIS = Q.has('axis') ? Q.get('axis').toLowerCase() : 'x';
+  const axisVec = AXIS === 'y' ? new THREE.Vector3(0, 1, 0) : AXIS === 'z' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+  const qTmp = new THREE.Quaternion();
+  let curAngle = 0;
+  function loop() {
+    curAngle += (ARM - curAngle) * 0.14;
+    if (arms.L && arms.R) {
+      qTmp.setFromAxisAngle(axisVec, curAngle);
+      if (arms.L.userData.baseQ) arms.L.quaternion.copy(arms.L.userData.baseQ).multiply(qTmp);
+      if (arms.R.userData.baseQ) arms.R.quaternion.copy(arms.R.userData.baseQ).multiply(qTmp);
+      hud.setAttribute('data-arm', curAngle.toFixed(2));
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
+

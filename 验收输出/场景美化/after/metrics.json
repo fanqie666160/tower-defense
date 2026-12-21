@@ -1,0 +1,52 @@
+{
+  "tag": "after",
+  "notes": {
+    "three": {
+      "ShaderPass": "function",
+      "OutputPass": "function",
+      "GLTFLoader": "function",
+      "InstancedMesh": "function"
+    }
+  },
+  "start": {
+    "fps": 3,
+    "dc": 223,
+    "tris": 724859
+  },
+  "wave": {
+    "fps": 3,
+    "dc": 287,
+    "tris": 732483
+  },
+  "boss": {
+    "fps": 3,
+    "dc": 413,
+    "tris": 933883
+  },
+  "state": {
+    "wave": 10,
+    "core": 264,
+    "towers": 4,
+    "enemies": 26,
+    "playerHp": 106,
+    "ammo": 30,
+    "buildCd": 0,
+    "soul": false,
+    "down": false,
+    "phase": "combat",
+    "hunters": 0,
+    "bossHp": 2280,
+    "bossPhase": 0,
+    "bossImmune": "weapon",
+    "covers": 5,
+    "disarm": 0,
+    "stage": 1,
+    "stageName": "外墙缺口",
+    "waveHpMul": 1.9,
+    "endless": false,
+    "types": {
+      "swarm": 25,
+      "boss": 1
+    }
+  }
+}
